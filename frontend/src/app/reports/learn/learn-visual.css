@@ -44,7 +44,7 @@
 .dotted { stroke-dasharray: 2 3; }
 
 /* highlight: the part being explained stays, the rest steps back */
-g { transition: opacity 0.25s; }
+g { transition: opacity 0.2s var(--ease-out); }
 .dim { opacity: 0.3; }
 .hl rect { stroke: var(--color-primary); stroke-width: 2.5; }
 .hl text { font-weight: 700; }

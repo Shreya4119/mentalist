@@ -29,6 +29,9 @@ figcaption { display: flex; align-items: baseline; gap: 0.5rem; margin-bottom: 0
 .swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
 .s1 { background: var(--series-1); fill: var(--series-1); }
 .s2 { background: var(--series-2); fill: var(--series-2); }
+/* Two years of the same figure: one hue, this year strong and last year light. */
+.p-cur { background: var(--color-primary); fill: var(--color-primary); }
+.p-prior { background: color-mix(in srgb, var(--color-primary) 42%, var(--color-surface)); fill: color-mix(in srgb, var(--color-primary) 42%, var(--color-surface)); }
 .s3 { background: var(--series-3); fill: var(--series-3); }
 .s4 { background: var(--series-4); fill: var(--series-4); }
 .s5 { background: var(--series-5); fill: var(--series-5); }
@@ -40,7 +43,7 @@ figcaption { display: flex; align-items: baseline; gap: 0.5rem; margin-bottom: 0
 .hbar-track { position: relative; display: grid; gap: 4px; }
 .hbar-zero { position: absolute; top: -3px; bottom: -3px; width: 1px; background: var(--color-border-strong); }
 .hbar-line { position: relative; height: 14px; }
-.hbar { position: absolute; top: 0; height: 100%; border-radius: 4px; transition: opacity 0.12s; }
+.hbar { position: absolute; top: 0; height: 100%; border-radius: 4px; transition: opacity 0.12s var(--ease-out); }
 .hbar-value { position: absolute; top: 50%; transform: translateY(-50%); padding: 0 0.35rem; font-size: 0.74rem; color: var(--color-text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .hbars.dimming .hbar-line:not(.hot) .hbar { opacity: 0.45; }
 
@@ -80,3 +83,13 @@ figcaption { display: flex; align-items: baseline; gap: 0.5rem; margin-bottom: 0
 .chip.na { color: var(--color-text-muted); }
 
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* What it owns vs. how it's funded: related things share a hue. Assets are the
+   brand colour (dark = current, light = long-term), debts are amber, and the
+   owners' equity is slate, so the eye reads three groups instead of five colours. */
+.c-asset { background: var(--color-primary); }
+.c-asset-2 { background: color-mix(in srgb, var(--color-primary) 55%, var(--color-surface)); }
+.c-debt { background: #985e0a; }
+.c-debt-2 { background: #e3b25c; }
+.c-equity { background: #4f6475; }
+.c-asset-2 .seg-label, .c-debt-2 .seg-label { color: #1f2a1c; text-shadow: none; }

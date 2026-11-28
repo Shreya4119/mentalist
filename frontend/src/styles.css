@@ -128,7 +128,42 @@ body {
   font-family: var(--font-sans);
   background: var(--color-bg);
   color: var(--color-text);
-  transition:
-    background-color 0.2s ease,
-    color 0.2s ease;
+  transition: background-color 0.2s var(--ease-out), color 0.2s var(--ease-out);
 }
+
+/* ------------------------------------------------------------ polish layer */
+:root {
+  /* One easing for all UI motion: quick start, soft landing. Durations stay
+     under 200ms so the interface feels immediate, never animated-at-you. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+h1, h2, h3 { letter-spacing: -0.015em; text-wrap: balance; }
+p, li { text-wrap: pretty; }
+
+a { color: var(--color-primary-hover); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+
+/* One recognisable focus ring everywhere (keyboard only). */
+:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--color-primary) 45%, transparent);
+  outline-offset: 2px;
+}
+input:focus-visible, select:focus-visible, textarea:focus-visible { border-color: var(--color-primary); }
+
+/* Buttons respond to the press itself. */
+button:not(:disabled):active { transform: scale(0.97); }
+
+table, .tabular { font-variant-numeric: tabular-nums; }
+
+::selection { background: var(--color-primary-soft); color: var(--color-text); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  button:not(:disabled):active { transform: none; }
+}
+

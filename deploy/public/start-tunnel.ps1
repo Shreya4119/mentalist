@@ -95,10 +95,11 @@ if ($kind -eq 'named') {
     Write-Host 'Your named tunnel is running: open the hostname you set up in Cloudflare.' -ForegroundColor Green
 } else {
     $url = $null
-    for ($i = 0; $i -lt 30 -and -not $url; $i++) {
+    for ($i = 0; $i -lt 60 -and -not $url; $i++) {
         $tlog = (docker compose @files --profile quick logs $tunnel 2>&1) -join "`n"
-        $m = [regex]::Match($tlog, 'https://[a-z0-9-]+\.trycloudflare\.com')
-        if ($m.Success) { $url = $m.Value } else { Start-Sleep -Seconds 2 }
+        # The newest address wins: after a restart the log also holds old, dead ones.
+        $all = [regex]::Matches($tlog, 'https://[a-z0-9-]+\.trycloudflare\.com')
+        if ($all.Count -gt 0 -and $tlog -match 'Registered tunnel connection') { $url = $all[$all.Count - 1].Value } else { Start-Sleep -Seconds 2 }
     }
     if ($url) {
         Write-Host "Mentalist is live: $url" -ForegroundColor Green

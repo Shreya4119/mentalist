@@ -24,8 +24,12 @@ import org.springframework.web.client.RestClientResponseException;
  */
 final class AnalyzerSupport {
 
-    /** Bulky reports can take minutes to read; keep connect short and read long. */
-    static final Duration READ_TIMEOUT = Duration.ofMinutes(10);
+    /**
+     * Reports are sent as text by default and answer in well under a minute;
+     * picture-heavy PDFs sent as pages can take a few minutes. Past this the
+     * request is given up rather than leaving the user waiting indefinitely.
+     */
+    static final Duration READ_TIMEOUT = Duration.ofMinutes(5);
 
     /** ~150k tokens of text: generous for an annual report, safe for both providers' context windows. */
     static final int MAX_TEXT_CHARS = 600_000;
@@ -96,6 +100,23 @@ final class AnalyzerSupport {
             };
             return new IllegalStateException(provider + ": " + hint + " (HTTP " + r.getStatusCode().value() + ": " + detail + ")", e);
         }
+        if (tookTooLong(e)) {
+            return new IllegalStateException(provider + " didn't finish reading this report in time, or the connection dropped. "
+                    + "Please try again. If it keeps happening, upload just the financial statement pages.", e);
+        }
         return new IllegalStateException(provider + ": " + (e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName()), e);
+    }
+
+    /** Timeouts and cut connections, whatever exception they arrive in. */
+    static boolean tookTooLong(Throwable e) {
+        for (Throwable c = e; c != null; c = c.getCause() == c ? null : c.getCause()) {
+            String n = c.getClass().getName();
+            String m = c.getMessage() == null ? "" : c.getMessage().toLowerCase(java.util.Locale.ROOT);
+            if (n.endsWith("HttpTimeoutException") || n.endsWith("SocketTimeoutException")
+                    || m.contains("request cancelled") || m.contains("timed out") || m.contains("connection reset")) {
+                return true;
+            }
+        }
+        return false;
     }
 }

@@ -35,12 +35,12 @@
   background: var(--color-surface);
   display: grid;
   gap: 0.6rem;
-  transition: border-color 0.15s, background 0.15s;
+  transition: border-color 0.15s var(--ease-out), background 0.15s var(--ease-out);
 }
 .upload-zone.over { border-color: var(--color-primary); background: var(--color-primary-soft); }
 .upload-zone.busy { opacity: 0.85; }
 .upload-progress { height: 6px; border-radius: 999px; background: var(--color-border-strong); overflow: hidden; }
-.upload-progress > span { display: block; height: 100%; background: var(--color-primary); transition: width 0.2s; }
+.upload-progress > span { display: block; height: 100%; background: var(--color-primary); transition: width 0.2s var(--ease-out); }
 .notice-banner { margin: 0 0 1rem; padding: 0.7rem 1rem; border-radius: 12px; background: var(--color-primary-soft); font-size: 0.9rem; }
 .upload-main { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
 .upload-title { margin: 0; font-weight: 700; }
@@ -206,7 +206,7 @@ button.danger { background: var(--color-danger); border-color: var(--color-dange
   background: var(--color-primary);
   color: #fff;
   cursor: pointer;
-  transition: background 0.15s, opacity 0.15s;
+  transition: background 0.15s var(--ease-out), opacity 0.15s var(--ease-out);
 }
 .reports-page button:hover:not(:disabled) { background: var(--color-primary-hover); }
 .reports-page button:disabled { opacity: 0.5; cursor: not-allowed; }

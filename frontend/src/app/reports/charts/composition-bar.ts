@@ -71,13 +71,13 @@ export class CompositionBar {
     }
     const fmt = (v: number) => v.toLocaleString('en', { maximumFractionDigits: 0 });
     const assets: Segment[] = [
-      { label: 'Current assets', value: ca!, display: fmt(ca!), css: 's1' },
-      { label: 'Non-current assets', value: ta! - ca!, display: fmt(ta! - ca!), css: 's3' },
+      { label: 'Current assets', value: ca!, display: fmt(ca!), css: 'c-asset' },
+      { label: 'Non-current assets', value: ta! - ca!, display: fmt(ta! - ca!), css: 'c-asset-2' },
     ];
     const funding: Segment[] = [
-      { label: 'Current liabilities', value: cl!, display: fmt(cl!), css: 's2' },
-      { label: 'Non-current liabilities', value: tl! - cl!, display: fmt(tl! - cl!), css: 's4' },
-      { label: 'Equity', value: eq!, display: fmt(eq!), css: 's5' },
+      { label: 'Current liabilities', value: cl!, display: fmt(cl!), css: 'c-debt' },
+      { label: 'Non-current liabilities', value: tl! - cl!, display: fmt(tl! - cl!), css: 'c-debt-2' },
+      { label: 'Equity', value: eq!, display: fmt(eq!), css: 'c-equity' },
     ];
     const sides = [
       { title: 'Owns (assets)', segments: assets, total: ta! },

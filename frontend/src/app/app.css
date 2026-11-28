@@ -26,9 +26,7 @@
   font-weight: 700;
   padding: 0.4rem 0.9rem;
   border-radius: var(--radius-pill);
-  transition:
-    color 0.15s ease,
-    background 0.15s ease;
+  transition: color 0.15s var(--ease-out), background 0.15s var(--ease-out);
 }
 
 .nav-links a:hover {
@@ -60,7 +58,7 @@
   box-shadow: 0 0 0 1.5px var(--color-border-strong);
   cursor: pointer;
   padding: 0;
-  transition: transform 0.15s ease;
+  transition: transform 0.15s var(--ease-out);
 }
 
 .theme-toggle:hover {
@@ -97,7 +95,7 @@
   font-weight: 600;
   color: var(--color-text);
   text-align: left;
-  transition: background 0.15s ease;
+  transition: background 0.15s var(--ease-out);
 }
 
 .theme-option:hover {
@@ -127,7 +125,7 @@
   font-size: 0.8rem;
   font-family: var(--font-sans);
   font-weight: 600;
-  transition: background 0.15s ease;
+  transition: background 0.15s var(--ease-out);
 }
 
 .user button:hover {
@@ -146,10 +144,15 @@
   .nav-links {
     order: 3;
     width: 100%;
+    gap: 0.15rem;
+    justify-content: space-between;
     overflow-x: auto;
+    scrollbar-width: none;
   }
   .nav-links a {
     white-space: nowrap;
+    font-size: 0.82rem;
+    padding: 0.4rem 0.6rem;
   }
   .user {
     gap: 0.6rem;

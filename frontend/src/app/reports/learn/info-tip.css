@@ -20,7 +20,7 @@
   align-items: center;
   justify-content: center;
   flex: none;
-  transition: background 0.12s, color 0.12s, border-color 0.12s;
+  transition: background 0.12s var(--ease-out), color 0.12s var(--ease-out), border-color 0.12s var(--ease-out);
 }
 /* Bigger tap target than the visible circle. */
 .info-btn::after { content: ''; position: absolute; inset: -10px; }

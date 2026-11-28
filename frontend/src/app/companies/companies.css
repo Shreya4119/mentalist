@@ -48,6 +48,8 @@
 .kpis dt { font-size: 0.78rem; color: var(--color-text-muted); }
 .kpis dd { margin: 0.15rem 0 0; font-size: 1.3rem; font-weight: 800; font-variant-numeric: tabular-nums; }
 .charts, .scores, .findings { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.charts { grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); }
+.scores { align-items: start; }
 .score { display: grid; align-content: start; gap: 0.35rem; }
 .score h2 { margin-bottom: 0.2rem; }
 .big { margin: 0; font-size: 2rem; font-weight: 800; font-variant-numeric: tabular-nums; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.6rem; }

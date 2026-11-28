@@ -26,9 +26,9 @@ export interface BarRow {
         }
       </figcaption>
       <div class="legend" aria-hidden="true">
-        <span><i class="swatch s1"></i>{{ currentLabel() }}</span>
+        <span><i class="swatch p-cur"></i>{{ currentLabel() }}</span>
         @if (hasPrior()) {
-          <span><i class="swatch s2"></i>{{ priorLabel() }}</span>
+          <span><i class="swatch p-prior"></i>{{ priorLabel() }}</span>
         }
       </div>
       <div class="hbars" aria-hidden="true" [class.dimming]="hovered() !== null">
@@ -99,8 +99,8 @@ export class MetricBars {
   protected readonly layout = computed(() =>
     this.rows().map((r) => {
       const series = [
-        { series: 's1', name: this.currentLabel(), v: r.current, display: r.currentDisplay },
-        ...(this.hasPrior() ? [{ series: 's2', name: this.priorLabel(), v: r.prior, display: r.priorDisplay }] : []),
+        { series: 'p-cur', name: this.currentLabel(), v: r.current, display: r.currentDisplay },
+        ...(this.hasPrior() ? [{ series: 'p-prior', name: this.priorLabel(), v: r.prior, display: r.priorDisplay }] : []),
       ];
       return {
         label: r.label,

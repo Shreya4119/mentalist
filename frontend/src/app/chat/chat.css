@@ -182,7 +182,7 @@
   font-weight: 700;
   cursor: pointer;
   font-family: var(--font-sans);
-  transition: background 0.15s ease;
+  transition: background 0.15s var(--ease-out);
 }
 
 .composer button:hover:not(:disabled) {

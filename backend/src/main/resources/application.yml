@@ -113,6 +113,9 @@ app:
     # Analyses running at once; each holds one (already shrunk) report in memory.
     analysis-threads: ${REPORTS_ANALYSIS_THREADS:2}
     default-provider: ${REPORTS_DEFAULT_PROVIDER:gemini}
+    # text-first: PDFs with a text layer are sent as their text with page markers
+    # (seconds, few tokens). pages: send the PDF itself so charts are read too (minutes).
+    pdf-mode: ${REPORTS_PDF_MODE:text-first}
     gemini:
       api-key: ${GEMINI_API_KEY:}
       model: ${REPORTS_GEMINI_MODEL:gemini-3.8-flash}

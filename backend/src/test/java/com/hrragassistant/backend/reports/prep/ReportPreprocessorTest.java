@@ -153,4 +153,40 @@ class ReportPreprocessorTest {
             assertThat(doc.getNumberOfPages()).isEqualTo(3);
         }
     }
+
+    @Test
+    void textFirstSendsThePdfTextWithPageMarkersInsteadOfThePages() throws Exception {
+        Path f = report(12, null);
+        ReportPreprocessor fast = new ReportPreprocessor(ReportPreprocessor.PdfMode.TEXT_FIRST);
+        ReportPreprocessor.Prepared p = fast.prepare(f, "update.pdf", "application/pdf", ProviderLimits.GEMINI, "Gemini");
+        assertThat(p.source().mimeType()).isEqualTo("text/plain");
+        String text = new String(p.source().content(), java.nio.charset.StandardCharsets.UTF_8);
+        assertThat(text).contains("[Page 1]").contains("[Page 12]").contains("Our people and culture");
+        assertThat(p.notes()).singleElement().asString().contains("all 12 pages").contains("Charts and pictures weren't looked at");
+    }
+
+    @Test
+    void textFirstKeepsTheStatementPagesOfVeryLongReports() throws Exception {
+        Path f = report(200, null);
+        ReportPreprocessor fast = new ReportPreprocessor(ReportPreprocessor.PdfMode.TEXT_FIRST);
+        ReportPreprocessor.Prepared p = fast.prepare(f, "annual.pdf", "application/pdf", ProviderLimits.GEMINI, "Gemini");
+        String text = new String(p.source().content(), java.nio.charset.StandardCharsets.UTF_8);
+        assertThat(text).contains("[Page 51]").contains("Consolidated balance sheet").contains("[Page 52]");
+        assertThat(p.notes()).singleElement().asString().contains("150 of 200 pages");
+    }
+
+    @Test
+    void scannedPdfsStillGoAsPagesInTextFirstMode() throws Exception {
+        Path f = tmp.resolve("scan.pdf");
+        try (PDDocument doc = new PDDocument()) {
+            for (int i = 0; i < 5; i++) {
+                doc.addPage(new PDPage()); // no text layer at all, like a scan
+            }
+            doc.save(f.toFile());
+        }
+        ReportPreprocessor fast = new ReportPreprocessor(ReportPreprocessor.PdfMode.TEXT_FIRST);
+        ReportPreprocessor.Prepared p = fast.prepare(f, "scan.pdf", "application/pdf", ProviderLimits.GEMINI, "Gemini");
+        assertThat(p.source().mimeType()).isEqualTo("application/pdf");
+        assertThat(p.source().content()).isEqualTo(Files.readAllBytes(f));
+    }
 }

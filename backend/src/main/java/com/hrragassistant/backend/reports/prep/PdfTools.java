@@ -52,8 +52,13 @@ public final class PdfTools {
 
     /** The text of every page; empty strings for pages that are images only. */
     public static List<String> pageTexts(PDDocument doc) throws IOException {
+        return pageTexts(doc, false);
+    }
+
+    /** With {@code sortByPosition}, text is read line by line as it appears, which keeps table rows together. */
+    public static List<String> pageTexts(PDDocument doc, boolean sortByPosition) throws IOException {
         PDFTextStripper stripper = new PDFTextStripper();
-        stripper.setSortByPosition(false);
+        stripper.setSortByPosition(sortByPosition);
         List<String> texts = new ArrayList<>(doc.getNumberOfPages());
         for (int i = 1; i <= doc.getNumberOfPages(); i++) {
             stripper.setStartPage(i);

@@ -35,6 +35,32 @@ import com.hrragassistant.backend.reports.ai.ReportAnalyzer;
 @Component
 public class ReportPreprocessor {
 
+    /** How a PDF with a text layer is sent: its text (fast, the default) or its pages (reads charts, much slower). */
+    public enum PdfMode { TEXT_FIRST, PAGES }
+
+    /** Text-first needs a good share of pages to carry real text; scans and photo reports still go as pages. */
+    static final double MIN_TEXT_PAGE_SHARE = 0.35;
+    static final int MIN_PAGE_CHARS = 200;
+    static final int MIN_TOTAL_CHARS = 3000;
+    /** Pages whose text is sent in text-first mode: all of a normal report, the key ones of a very long one. */
+    static final int TEXT_PAGES = 150;
+
+    private final PdfMode pdfMode;
+
+    /** Tests and tools: send PDFs as pages, as before text-first existed. */
+    public ReportPreprocessor() {
+        this(PdfMode.PAGES);
+    }
+
+    public ReportPreprocessor(PdfMode pdfMode) {
+        this.pdfMode = pdfMode;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public ReportPreprocessor(@org.springframework.beans.factory.annotation.Value("${app.reports.pdf-mode:text-first}") String mode) {
+        this("pages".equalsIgnoreCase(mode.trim()) ? PdfMode.PAGES : PdfMode.TEXT_FIRST);
+    }
+
     public record Prepared(ReportAnalyzer.Source source, List<String> notes) {
     }
 
@@ -76,6 +102,12 @@ public class ReportPreprocessor {
             int n = doc.getNumberOfPages();
             if (n == 0) {
                 throw new IllegalStateException("This PDF has no pages. Download the report again and re-upload it.");
+            }
+            if (pdfMode == PdfMode.TEXT_FIRST) {
+                Prepared fast = textFirst(doc, filename, n);
+                if (fast != null) {
+                    return fast;
+                }
             }
             boolean restricted = doc.isEncrypted();
             boolean fits = size <= limits.maxFileBytes() && n <= limits.maxPages();
@@ -154,6 +186,45 @@ public class ReportPreprocessor {
                     + ") is too large to analyse even after compression. Upload only the financial statement pages, "
                     + "or the company's ESEF/XBRL filing.");
         }
+    }
+
+    /**
+     * Sends the PDF's own text, page by page with "[Page n]" markers so the
+     * model can still cite pages. A 30-page investor update becomes ~15k
+     * tokens instead of megabytes of page images: the analysis takes seconds
+     * instead of minutes. Null when the PDF is mostly scanned or pictures.
+     */
+    Prepared textFirst(PDDocument doc, String filename, int n) throws IOException {
+        List<String> texts = PdfTools.pageTexts(doc, true);
+        long withText = texts.stream().filter(t -> t.strip().length() >= MIN_PAGE_CHARS).count();
+        long total = texts.stream().mapToLong(t -> t.strip().length()).sum();
+        if (withText < Math.max(1, Math.ceil(n * MIN_TEXT_PAGE_SHARE)) || total < MIN_TOTAL_CHARS) {
+            return null; // mostly scans or pictures: the model has to see the pages
+        }
+        SortedSet<Integer> pages;
+        String which;
+        if (n <= TEXT_PAGES) {
+            pages = new TreeSet<>();
+            for (int i = 0; i < n; i++) {
+                pages.add(i);
+            }
+            which = "all " + n + " pages";
+        } else {
+            PageSelector.Selection sel = PageSelector.select(texts, TEXT_PAGES);
+            pages = PageSelector.fill(sel.pages(), n, TEXT_PAGES);
+            which = pages.size() + " of " + n + " pages (the statements, key figures and notes first)";
+        }
+        StringBuilder out = new StringBuilder();
+        for (int i : pages) {
+            String t = texts.get(i).strip();
+            if (!t.isEmpty()) {
+                out.append("[Page ").append(i + 1).append("]\n").append(t).append("\n\n");
+            }
+        }
+        List<String> notes = new ArrayList<>();
+        notes.add("Read from the PDF's text (" + which + "), which is much faster than reading page images. "
+                + "Charts and pictures weren't looked at; figures come from the text and tables.");
+        return new Prepared(new ReportAnalyzer.Source(filename + ".txt", out.toString().getBytes(StandardCharsets.UTF_8), "text/plain"), notes);
     }
 
     static String reason(long size, int pages, ProviderLimits limits, String provider) {

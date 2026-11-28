@@ -67,10 +67,9 @@ test.describe('Accessibility (axe, WCAG 2.1 A/AA)', () => {
   });
 });
 
-test.describe('Accessibility — colour contrast (known defect)', () => {
+test.describe('Accessibility — colour contrast', () => {
   test('A11Y-04 text meets WCAG AA contrast on all pages', async ({ page, api }) => {
-    test.info().annotations.push({ type: 'issue', description: 'DEF-11: theme palettes fail WCAG AA contrast (primary on white 2.8:1, muted text 3.8:1, faint text 2.3:1)' });
-    test.fail(true, 'Known defect DEF-11 — remove this line once the palette is fixed');
+    // DEF-11 fixed: darker primary and muted text in the default theme, readable login hints.
     const counts: number[] = [];
     await page.goto('/login');
     counts.push((await new AxeBuilder({ page }).withRules(['color-contrast']).analyze()).violations.length);
