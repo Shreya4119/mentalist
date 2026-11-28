@@ -2,148 +2,113 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, login, test } from './fixtures/mock-api';
 import { NORTHWIND_LEI } from './fixtures/company-fixtures';
 
-test.describe('Companies (official filings)', () => {
-  test('COMP-01 typing a company name and pressing Analyse opens its analysis, no upload needed', async ({ page, api }) => {
+test.describe('Companies (from your own reports)', () => {
+  test('COMP-01 with no analysed reports, the page explains how companies appear', async ({ page, api }) => {
     await login(page, 'demo');
     await page.locator('nav.topbar').getByRole('link', { name: 'Companies' }).click();
     await expect(page.getByRole('heading', { name: 'Companies', level: 1 })).toBeVisible();
-    await expect(page.getByText('No companies yet.')).toBeVisible();
-    await page.getByLabel('Company name').fill('northwind industries');
-    await page.getByRole('button', { name: 'Analyse' }).click();
-    await page.waitForURL(`**/companies/${NORTHWIND_LEI}`);
-    expect(api.companyImports).toEqual([{ lei: NORTHWIND_LEI, refresh: false }]);
-    await expect(page.getByRole('heading', { name: 'Northwind Industries NV', level: 1 })).toBeVisible();
-    await expect(page.getByText('4 years of figures from official filings')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'No companies yet' })).toBeVisible();
+    await page.getByRole('link', { name: 'Financial reports' }).last().click();
+    await page.waitForURL('**/reports');
+    // No search of outside data any more: only your own companies.
+    await page.goto('/companies');
+    await expect(page.getByLabel('Company name')).toHaveCount(0);
+    await expect(page.getByLabel('Country', { exact: true })).toHaveCount(0);
   });
 
-  test('COMP-01b legal forms are ignored; similar names ask which company you meant', async ({ page, api }) => {
+  test('COMP-02 only your own companies are listed, with years and number of reports', async ({ page, api }) => {
+    api.addMyCompany('northwind', 'demo');
+    api.addMyCompany('polder', 'admin'); // someone else's
     await login(page, 'demo');
     await page.goto('/companies');
-    await page.getByLabel('Company name').fill('Northwind');
-    await page.getByRole('button', { name: 'Analyse', exact: true }).click();
-    await expect(page.getByRole('heading', { name: 'Which company did you mean?' })).toBeVisible();
-    expect(api.companyImports).toEqual([]);
-    await page.getByRole('button', { name: 'Analyse Northwind Industries NV' }).click();
-    await page.waitForURL(`**/companies/${NORTHWIND_LEI}`);
-    // Already analysed: typing "Northwind Industries N.V." opens it without reading the filings again.
-    await page.goto('/companies');
-    await page.getByLabel('Company name').fill('Northwind Industries N.V.');
-    await page.getByRole('button', { name: 'Analyse', exact: true }).click();
-    await page.waitForURL(`**/companies/${NORTHWIND_LEI}`);
-    expect(api.companyImports).toHaveLength(1);
+    const list = page.getByRole('list', { name: 'Your companies' });
+    await expect(list.getByRole('listitem')).toHaveCount(1);
+    await expect(list).toContainText('Northwind Industries NV');
+    await expect(list).toContainText('2021 – 2024 · 4 years · 3 reports');
+    await expect(page.getByText('Polder Bank NV')).toHaveCount(0);
   });
 
-  test('COMP-02 detail page shows trends, the three scores, findings and sources', async ({ page, api }) => {
-    api.addCompany();
+  test('COMP-03 a company page shows trends, scores and which report every year came from', async ({ page, api }) => {
+    api.addMyCompany();
     await login(page, 'demo');
-    await page.goto(`/companies/${NORTHWIND_LEI}`);
+    await page.goto('/companies');
+    await page.getByRole('link', { name: /Northwind Industries NV/ }).click();
+    await page.waitForURL('**/companies/northwind-industries');
+    await expect(page.getByText('4 years of figures from 3 reports you analysed')).toBeVisible();
     await expect(page.getByTestId('revenue-cagr')).toHaveText('14.5%');
     await expect(page.getByTestId('piotroski-score')).toHaveText('8');
     await expect(page.getByTestId('altman-z')).toHaveText('3.96');
-    await expect(page.getByText('Safe zone', { exact: true })).toBeVisible();
     await expect(page.getByTestId('beneish-m')).toHaveText('-2.49');
-    await expect(page.getByText('No unusual patterns')).toBeVisible();
     await expect(page.getByText('Customers are paying more slowly')).toBeVisible();
-    await expect(page.getByText('Steady sales growth')).toBeVisible();
-    const table = page.getByRole('table').filter({ hasText: 'Operating cash flow' }).last();
-    await expect(table.getByRole('row', { name: /^Revenue/ })).toContainText('1.2 bn');
-    const link = page.getByRole('link', { name: 'annual report 2024' });
-    await expect(link).toHaveAttribute('href', /filings\.xbrl\.org/);
-    await expect(link).toHaveAttribute('rel', 'noopener');
-    await expect(page.getByText('(comparative figures)')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'northwind-fy2024.pdf' })).toHaveAttribute('href', '/reports/report-2024');
+    await expect(page.getByText('(prior-year figures shown in that report)')).toHaveCount(1); // 2021 from the 2022 report
     await expect(page.getByText(/not investment advice/)).toBeVisible();
-    // Regular users can't force a re-import.
-    await expect(page.getByRole('button', { name: 'Refresh from filings' })).toHaveCount(0);
   });
 
-  test('COMP-03 imported companies are listed; admin can refresh from filings', async ({ page, api }) => {
-    api.addCompany();
-    await login(page, 'admin');
-    await page.goto('/companies');
-    await page.getByRole('link', { name: /Northwind Industries NV/ }).click();
-    await page.getByRole('button', { name: 'Refresh from filings' }).click();
-    await expect(page.getByRole('button', { name: 'Refresh from filings' })).toBeEnabled();
-    expect(api.companyImports).toEqual([{ lei: NORTHWIND_LEI, refresh: true }]);
-  });
-
-  test('COMP-04 problems are explained, not hidden', async ({ page, api }) => {
+  test('COMP-04 official filings are opt-in: find, confirm, add earlier years, and remove again', async ({ page, api }) => {
+    api.addMyCompany();
     await login(page, 'demo');
-    await page.goto('/companies');
-    await page.getByRole('button', { name: 'Analyse' }).click();
-    await expect(page.getByRole('alert')).toHaveText('Type at least 2 letters of the company name.');
-    await page.getByLabel('Company name').fill('riverside');
-    await page.getByRole('button', { name: 'Analyse' }).click();
-    await expect(page.getByRole('alert')).toHaveText('No annual filings were found for this company.');
-    await page.getByLabel('Company name').fill('zzzz');
-    await page.getByRole('button', { name: 'Analyse' }).click();
-    await expect(page.getByText(/No companies found/)).toBeVisible();
-    api.nextImportError = { status: 429, message: "You've used your 5 company imports for today." };
-    await page.getByLabel('Company name').fill('northwind industries');
-    await page.getByRole('button', { name: 'Analyse' }).click();
+    await page.goto('/companies/northwind-industries');
+    await expect(page.getByText('This is optional and counts as one company import.', { exact: false })).toBeVisible();
+    expect(api.filingLinks).toEqual([]);
+    await page.getByRole('button', { name: 'Fetch more years from official filings' }).click();
+    await expect(page.getByText('Is this the company?')).toBeVisible(); // one clear match by name
+    await page.getByRole('button', { name: 'Use the filings of Northwind Industries NV' }).click();
+    await expect(page.getByText('5 years of figures from 3 reports you analysed and the official filings')).toBeVisible();
+    expect(api.filingLinks).toEqual([{ key: 'northwind-industries', lei: NORTHWIND_LEI }]);
+    await expect(page.getByRole('link', { name: 'official annual filing 2021' })).toHaveAttribute('href', /filings\.xbrl\.org/);
+    await page.getByRole('button', { name: 'Remove official filings' }).click();
+    await expect(page.getByText('4 years of figures from 3 reports you analysed')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Fetch more years from official filings' })).toBeVisible();
+  });
+
+  test('COMP-05 problems with the official filings are explained', async ({ page, api }) => {
+    api.addMyCompany();
+    api.addMyCompany('polder');
+    await login(page, 'demo');
+    await page.goto('/companies/polder-bank');
+    await expect(page.getByText('Trends need at least two years.', { exact: false })).toBeVisible();
+    await page.getByRole('button', { name: 'Fetch more years from official filings' }).click();
+    await expect(page.getByText('No listed company with this name was found', { exact: false })).toBeVisible();
+    await page.getByRole('button', { name: 'Close' }).click();
+
+    await page.goto('/companies/northwind-industries');
+    api.nextLinkError = { status: 429, message: "You've used your 5 company imports for today." };
+    await page.getByRole('button', { name: 'Fetch more years from official filings' }).click();
+    await page.getByRole('button', { name: 'Use the filings of Northwind Industries NV' }).click();
     await expect(page.getByRole('alert')).toHaveText("You've used your 5 company imports for today.");
-    await expect(page).toHaveURL(/\/companies$/);
+    await page.goto('/companies/unknown-company');
+    await expect(page.getByRole('alert')).toHaveText('No analysed reports of this company in your library.');
   });
 
-  test('COMP-05 shows a progress notice while filings are read', async ({ page, api }) => {
-    api.importDelayMs = 800;
+  test('COMP-06 with many companies, a filter finds one by name', async ({ page, api }) => {
+    api.addMyCompany();
+    const base = api.myCompanies.get('demo')!.get('northwind-industries');
+    for (let i = 1; i <= 7; i++) {
+      const v = JSON.parse(JSON.stringify(base));
+      v.company = { ...v.company, key: `company-${i}`, name: `Company ${i} AG` };
+      api.myCompanies.get('demo')!.set(v.company.key, v);
+    }
     await login(page, 'demo');
     await page.goto('/companies');
-    await page.getByLabel('Company name').fill('northwind industries');
-    await page.getByRole('button', { name: 'Analyse' }).click();
-    await expect(page.getByRole('status')).toContainText('Reading the official filings');
-    await expect(page.getByRole('button', { name: 'Analysing…' })).toBeDisabled();
-    await page.waitForURL(`**/companies/${NORTHWIND_LEI}`);
+    const list = page.getByRole('list', { name: 'Your companies' });
+    await expect(list.getByRole('listitem')).toHaveCount(8);
+    await page.getByLabel('Find a company').fill('northwind');
+    await expect(list.getByRole('listitem')).toHaveCount(1);
+    await page.getByLabel('Find a company').fill('zzz');
+    await expect(page.getByText('No company matches “zzz”.')).toBeVisible();
   });
 
-  test('COMP-07 browse every company of a country, filter by name and analyse one', async ({ page, api }) => {
+  test('COMP-07 company pages pass an automated accessibility check', async ({ page, api }) => {
+    api.addMyCompany();
     await login(page, 'demo');
-    await page.goto('/companies');
-    await page.getByLabel('Country', { exact: true }).selectOption({ label: 'Netherlands' });
-    await expect(page.getByText('71 companies in Netherlands')).toBeVisible();
-    const list = page.getByRole('list', { name: 'Companies in Netherlands' });
-    await expect(list.getByRole('listitem')).toHaveCount(50);
-    await page.getByRole('button', { name: 'Show more (21 left)' }).click();
-    await expect(list.getByRole('listitem')).toHaveCount(71);
-    await expect(page.getByRole('button', { name: /Show more/ })).toHaveCount(0);
-    await page.getByLabel('Filter by name').fill('polder');
-    await expect(page.getByText('1 company match in Netherlands')).toBeVisible();
-    await expect(list.getByRole('listitem')).toHaveText([/Polder Bank NV\s*latest report 2025/]);
-    await page.getByLabel('Filter by name').fill('northwind');
-    await page.getByRole('button', { name: 'Analyse Northwind Industries NV' }).click();
-    await page.waitForURL(`**/companies/${NORTHWIND_LEI}`);
-    expect(api.companyImports).toEqual([{ lei: NORTHWIND_LEI, refresh: false }]);
-    // Back on the list the company now opens without reading the filings again.
-    await page.goto('/companies');
-    await page.getByLabel('Country', { exact: true }).selectOption({ label: 'Netherlands' });
-    await page.getByLabel('Filter by name').fill('northwind');
-    await page.getByRole('button', { name: 'Open Northwind Industries NV' }).click();
-    await page.waitForURL(`**/companies/${NORTHWIND_LEI}`);
-    expect(api.companyImports).toHaveLength(1);
-  });
-
-  test('COMP-08 a country list that cannot be loaded says so', async ({ page, api }) => {
-    await login(page, 'demo');
-    await page.goto('/companies');
-    await page.getByLabel('Country', { exact: true }).selectOption({ label: 'Germany' });
-    await expect(page.getByRole('alert')).toContainText("couldn't be reached");
-    await page.getByLabel('Country', { exact: true }).selectOption({ label: 'Netherlands' });
-    await expect(page.getByRole('alert')).toHaveCount(0);
-    await expect(page.getByText('71 companies in Netherlands')).toBeVisible();
-    expect(api.directoryCalls).toEqual(['DE', 'NL']);
-  });
-
-  test('COMP-06 company pages pass an automated accessibility check', async ({ page, api }) => {
-    api.addCompany();
-    await login(page, 'demo');
-    await page.goto(`/companies/${NORTHWIND_LEI}`);
+    await page.goto('/companies/northwind-industries');
     await expect(page.getByTestId('piotroski-score')).toBeVisible();
     const detail = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
-    expect(detail.violations.flatMap((v) => v.nodes.map((n) => v.id + ' ' + n.target.join(' ') + ' ' + (n.any[0]?.message ?? '')))).toEqual([]);
+    expect(detail.violations.flatMap((v) => v.nodes.map((n) => v.id + ' ' + n.target.join(' ')))).toEqual([]);
     await page.goto('/companies');
     await expect(page.getByRole('link', { name: /Northwind/ })).toBeVisible();
-    await page.getByLabel('Country', { exact: true }).selectOption({ label: 'Netherlands' });
-    await expect(page.getByText('71 companies in Netherlands')).toBeVisible();
     const list = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
-    expect(list.violations.map((v) => v.id)).toEqual([]);
+    expect(list.violations.flatMap((v) => v.nodes.map((n) => v.id + ' ' + n.target.join(' ')))).toEqual([]);
   });
 });

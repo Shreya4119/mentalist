@@ -55,3 +55,39 @@ export function northwindView() {
     importNote: null,
   };
 }
+
+/** Northwind as a company of the user's own reports: three uploads (2022–2024), 2021 from the 2022 report's comparatives. */
+export function myNorthwind(): any {
+  const v = northwindView();
+  const file = (end: string) => (end === '2021-12-31' ? 'northwind-fy2022.pdf' : `northwind-fy${end.slice(0, 4)}.pdf`);
+  return {
+    company: { key: 'northwind-industries', name: 'Northwind Industries NV', reports: 3, firstYear: '2021-12-31', lastYear: '2024-12-31',
+      yearsOfData: 4, currency: 'EUR', linkedLei: null },
+    history: v.history,
+    sources: v.history.years.map((y: any) => ({
+      periodEnd: y.periodEnd, kind: 'REPORT', reportId: `report-${file(y.periodEnd).slice(12, 16)}`, filename: file(y.periodEnd),
+      documentPeriodEnd: y.periodEnd === '2021-12-31' ? '2022-12-31' : y.periodEnd, viewerUrl: null,
+      concepts: { REVENUE: 'Report: Revenue (Income statement)' },
+    })),
+    notes: [],
+    filings: null,
+  };
+}
+
+/** A company with one report and no comparatives: not enough for a trend. */
+export function myPolder(): any {
+  return {
+    company: { key: 'polder-bank', name: 'Polder Bank NV', reports: 1, firstYear: '2025-12-31', lastYear: '2025-12-31', yearsOfData: 1,
+      currency: 'EUR', linkedLei: null },
+    history: {
+      years: [{ periodEnd: '2025-12-31', currency: 'EUR', figures: { REVENUE: 300e6, NET_INCOME: 40e6 }, ratios: { netMargin: 0.133 } }],
+      trends: { yearsOfData: 1, firstYear: '2025-12-31', lastYear: '2025-12-31', revenueCagr: null, netIncomeCagr: null, operatingCashFlowCagr: null,
+        revenueGrowthYears: 0, revenueDeclineYears: 0 },
+      piotroski: [], altman: [], beneish: [], warnings: [], strengths: [],
+    },
+    sources: [{ periodEnd: '2025-12-31', kind: 'REPORT', reportId: 'report-polder', filename: 'polder-bank-2025.pdf',
+      documentPeriodEnd: '2025-12-31', viewerUrl: null, concepts: {} }],
+    notes: ['Trends need at least two years. Upload another year’s report of this company (each report also brings its prior year).'],
+    filings: null,
+  };
+}

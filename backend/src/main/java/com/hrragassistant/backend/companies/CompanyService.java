@@ -343,7 +343,7 @@ public class CompanyService {
         }
     }
 
-    static Map<Metric, YearFigures.Value> fromJson(String json) {
+    public static Map<Metric, YearFigures.Value> fromJson(String json) {
         Map<Metric, YearFigures.Value> values = new EnumMap<>(Metric.class);
         try {
             Map<String, Map<String, Object>> in = JSON.readValue(json, new TypeReference<>() {

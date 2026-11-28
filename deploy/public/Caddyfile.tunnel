@@ -1,0 +1,31 @@
+# Caddy behind a Cloudflare Tunnel (docker-compose.tunnel.yml). Cloudflare
+# provides HTTPS; Caddy keeps the same security headers and upload limit as
+# the public server. Only the cloudflared container can reach it.
+{
+	auto_https off
+}
+
+:80 {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+		Cross-Origin-Opener-Policy "same-origin"
+		-Server
+	}
+
+	request_body {
+		max_size 80MB
+	}
+
+	# Cloudflare puts the visitor's real address in Cf-Connecting-IP. Only the
+	# tunnel can reach Caddy, so it is safe to use for the per-visitor limits.
+	reverse_proxy frontend:80 {
+		header_up X-Forwarded-For {http.request.header.Cf-Connecting-IP}
+	}
+}

@@ -90,3 +90,11 @@
 .dir-name { font-weight: 600; font-size: 0.9rem; overflow-wrap: anywhere; display: grid; }
 .dir-meta { font-weight: 400; font-size: 0.75rem; color: var(--color-text-muted); }
 .companies-page button.more { justify-self: start; }
+.filter { display: grid; gap: 0.25rem; max-width: 360px; font-size: 0.85rem; font-weight: 700; }
+.filter input { font: inherit; font-weight: 400; padding: 0.5rem 0.7rem; border-radius: 10px; border: 1.5px solid var(--color-border-strong);
+  background: var(--color-surface); color: var(--color-text); }
+.empty p { margin: 0; line-height: 1.5; }
+.empty a, .filings a { color: var(--color-primary-hover); }
+.filings { display: grid; gap: 0.6rem; justify-items: start; }
+.filings p { margin: 0; line-height: 1.5; }
+.filings .hit-list { width: 100%; }

@@ -1,7 +1,7 @@
 import { Page, Route, test as base } from '@playwright/test';
 import { ANALYSIS_FY25, ANALYSIS_FY26, COMPARISON } from './report-fixtures';
 import { PLAN_DE, PLAN_NL } from './plan-fixtures';
-import { NORTHWIND_LEI, RIVERSIDE_LEI, northwindView } from './company-fixtures';
+import { NORTHWIND_LEI, RIVERSIDE_LEI, myNorthwind, myPolder, northwindView } from './company-fixtures';
 
 export type Role = 'ADMIN' | 'USER';
 export type Username = 'admin' | 'demo';
@@ -272,6 +272,52 @@ export class MockApi {
   nextImportError: { status: number; message: string } | null = null;
   importDelayMs = 0;
 
+  // ---- companies of each user's own reports
+  myCompanies = new Map<string, Map<string, any>>();
+  filingLinks: { key: string; lei: string | null }[] = [];
+  /** Next "add official filings" fails with this status and message. */
+  nextLinkError: { status: number; message: string } | null = null;
+
+  addMyCompany(which: 'northwind' | 'polder' = 'northwind', username = 'demo') {
+    const v = which === 'northwind' ? myNorthwind() : myPolder();
+    if (!this.myCompanies.has(username)) this.myCompanies.set(username, new Map());
+    this.myCompanies.get(username)!.set(v.company.key, v);
+    return v;
+  }
+
+  private async handleMine(route: Route, username: string, path: string, method: string) {
+    const mine = this.myCompanies.get(username) ?? new Map<string, any>();
+    if (path === '/api/companies/mine' && method === 'GET') {
+      return this.json(route, 200, [...mine.values()].map((v) => v.company).sort((a, b) => a.name.localeCompare(b.name)));
+    }
+    const m = /^\/api\/companies\/mine\/([^/]+)(\/filings)?$/.exec(path);
+    const v = m ? mine.get(decodeURIComponent(m[1])) : undefined;
+    if (!m || !v) return this.json(route, 404, { message: 'No analysed reports of this company in your library.' });
+    if (!m[2] && method === 'GET') return this.json(route, 200, v);
+    if (m[2] && method === 'POST') {
+      const lei = route.request().postDataJSON().lei;
+      this.filingLinks.push({ key: v.company.key, lei });
+      if (this.nextLinkError) {
+        const e = this.nextLinkError;
+        this.nextLinkError = null;
+        return this.json(route, e.status, { message: e.message });
+      }
+      const year = { periodEnd: '2020-12-31', currency: 'EUR', figures: { REVENUE: 700e6, NET_INCOME: 50e6 }, ratios: { netMargin: 0.071 } };
+      v.history = { ...v.history, years: [year, ...v.history.years], trends: { ...v.history.trends, yearsOfData: v.history.years.length + 1, firstYear: '2020-12-31' } };
+      v.sources = [{ periodEnd: '2020-12-31', kind: 'FILING', reportId: null, filename: null, documentPeriodEnd: '2021-12-31',
+        viewerUrl: 'https://filings.xbrl.org/viewer/northwind-2021.html', concepts: { REVENUE: 'ifrs-full:Revenue' } }, ...v.sources];
+      v.filings = { lei, name: 'Northwind Industries NV', importedAt: '2026-11-27T10:00:00Z' };
+      v.company = { ...v.company, linkedLei: lei, yearsOfData: v.company.yearsOfData + 1, firstYear: '2020-12-31' };
+      return this.json(route, 200, v);
+    }
+    if (m[2] && method === 'DELETE') {
+      this.filingLinks.push({ key: v.company.key, lei: null });
+      Object.assign(v, myNorthwind());
+      return this.json(route, 200, v);
+    }
+    return this.json(route, 404, { message: `No mock for ${method} ${path}` });
+  }
+
   addCompany() {
     const v = northwindView();
     this.companies.set(v.company.lei, v);
@@ -410,6 +456,9 @@ export class MockApi {
     }
     if (path.startsWith('/api/planning/health-check')) {
       return this.handlePlanning(route, username as Username, path, method);
+    }
+    if (path.startsWith('/api/companies/mine')) {
+      return this.handleMine(route, username, path, method);
     }
     if (path.startsWith('/api/companies')) {
       return this.handleCompanies(route, role, path, method, url);

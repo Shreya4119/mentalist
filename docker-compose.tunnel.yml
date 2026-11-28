@@ -1,0 +1,42 @@
+# Run the public setup on your own PC (or any machine) without opening ports
+# or buying a domain: a Cloudflare Tunnel carries visitors to Caddy over an
+# outbound connection. Use together with docker-compose.public.yml:
+#
+#   docker compose -f docker-compose.public.yml -f docker-compose.tunnel.yml --profile quick up -d --build
+#
+# Windows: deploy\public\start-tunnel.ps1 does everything (creates .env too).
+#
+# --profile quick: a free "quick tunnel": a random
+# https://<words>.trycloudflare.com address that changes on every restart,
+# meant for demos. --profile named: a tunnel from your Cloudflare account with
+# TUNNEL_TOKEN in .env; the address stays fixed (e.g. mentalist.yourdomain).
+services:
+  caddy:
+    # No ports on this computer: only the tunnel container can reach Caddy.
+    ports: !reset []
+    volumes: !override
+      - ./deploy/public/Caddyfile.tunnel:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+  # The cloudflared image has no shell, so the two tunnel kinds are two
+  # services; pick one with --profile (start-tunnel.ps1 does this for you).
+  tunnel-quick:
+    image: cloudflare/cloudflared:latest
+    profiles: ["quick"]
+    restart: unless-stopped
+    depends_on:
+      - caddy
+    command: ["tunnel", "--no-autoupdate", "--url", "http://caddy:80"]
+
+  # Named tunnel from your Cloudflare account; in Cloudflare, point its public
+  # hostname to http://caddy:80 and put the token in .env as TUNNEL_TOKEN.
+  tunnel-named:
+    image: cloudflare/cloudflared:latest
+    profiles: ["named"]
+    restart: unless-stopped
+    depends_on:
+      - caddy
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    command: ["tunnel", "--no-autoupdate", "run"]

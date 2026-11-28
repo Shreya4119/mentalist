@@ -419,9 +419,9 @@ const ENTRIES: GlossaryEntry[] = [
   // ------------------------------------------------------------------ Warning signs over the years (Companies pages)
   {
     key: 'officialFilings', term: 'Official filings (ESEF)', group: 'Warning signs',
-    what: 'Since 2020–2021, companies listed on an EU stock market must publish their annual report in a machine-readable format (ESEF), with every figure in the financial statements tagged. Mentalist reads those tags instead of asking AI to read a PDF.',
+    what: 'Since 2020–2021, companies listed on an EU stock market must publish their annual report in a machine-readable format (ESEF), with every figure in the financial statements tagged. On a company’s page you can choose to add earlier years from these filings; Mentalist reads the tags directly, without AI.',
     analogy: 'Like getting a bank statement as a spreadsheet instead of a photo of it: no retyping, no misreading.',
-    why: 'The numbers are exactly what the company filed, so trends and scores can be trusted to match the report. Each figure links back to the filing it came from.',
+    why: 'The numbers are exactly what the company filed, so they make a reliable addition to the years from your own reports. Each year links back to the filing it came from.',
     watchOut: 'Mentalist finds filings through filings.xbrl.org, a free index that is not complete. Always check important figures in the official report; banks and insurers use different line items, so some scores don’t apply to them.',
     related: ['multiYearTrend', 'piotroski'],
   },
@@ -431,7 +431,7 @@ const ENTRIES: GlossaryEntry[] = [
     analogy: 'One good exam doesn’t make a good student; five years of report cards tell you much more.',
     why: 'A single year can be flattered by one-off events. Steady growth in sales, profit and cash over many years is a much stronger sign of a healthy business.',
     good: 'Sales and cash flow growing most years, margins stable or widening, and profit backed by cash in every year.',
-    watchOut: 'Acquisitions can make sales jump without the business itself growing. Currency changes and restated figures can also distort trends.',
+    watchOut: 'Acquisitions can make sales jump without the business itself growing. Currency changes and restated figures can also distort trends. On Mentalist, each report you upload adds its year and the prior year it compares with.',
     related: ['revenueGrowth', 'officialFilings'],
   },
   {

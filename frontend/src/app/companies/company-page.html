@@ -13,19 +13,13 @@
     <header class="page-header">
       <h1>{{ v.company.name }}</h1>
       <p class="subtitle">
-        {{ v.company.country ?? '' }}{{ v.company.country ? ' · ' : '' }}{{ h.trends.yearsOfData }} years of figures from official filings
-        <app-info-tip term="officialFilings" />
-        @if (v.company.importedAt) { · updated {{ v.company.importedAt | date: 'mediumDate' }} }
+        {{ h.trends.yearsOfData }} {{ h.trends.yearsOfData === 1 ? 'year' : 'years' }} of figures from
+        {{ v.company.reports }} {{ v.company.reports === 1 ? 'report' : 'reports' }} you analysed{{ fromFilings() ? ' and the official filings' : '' }}
       </p>
-      @if (auth.isAdmin()) {
-        <button type="button" class="small plain" (click)="refresh()" [disabled]="refreshing()">
-          {{ refreshing() ? 'Reading filings…' : 'Refresh from filings' }}
-        </button>
-      }
     </header>
 
-    @if (v.importNote) {
-      <p class="notice">{{ v.importNote }}</p>
+    @for (n of v.notes; track n) {
+      <p class="notice">{{ n }}</p>
     }
 
     <section class="card glance" aria-label="Trend at a glance">
@@ -36,7 +30,7 @@
         <div><dt>Cash-flow growth per year</dt><dd>{{ pct(h.trends.operatingCashFlowCagr) }}</dd></div>
         <div><dt>Years sales grew / fell</dt><dd>{{ h.trends.revenueGrowthYears }} / {{ h.trends.revenueDeclineYears }}</dd></div>
       </dl>
-      <p class="hint">Average yearly growth from {{ h.trends.firstYear?.slice(0, 4) }} to {{ h.trends.lastYear?.slice(0, 4) }}. “—” means it can’t be computed (e.g. a loss in the first or last year).</p>
+      <p class="hint">Average yearly growth from {{ h.trends.firstYear ? yearLabel(h.trends.firstYear) : '' }} to {{ h.trends.lastYear ? yearLabel(h.trends.lastYear) : '' }}. “—” means it can’t be computed (e.g. a loss in the first or last year).</p>
     </section>
 
     <section class="charts" aria-label="Charts">
@@ -56,8 +50,8 @@
                        [format]="pctFormat" />
       </div>
       <div class="card">
-        <app-year-bars title="Long-term borrowings and equity" [years]="yearLabels()"
-                       [series]="[series('NONCURRENT_BORROWINGS', 'Long-term borrowings'), series('EQUITY', 'Equity')]"
+        <app-year-bars title="Borrowings and equity" [years]="yearLabels()"
+                       [series]="[series('NONCURRENT_BORROWINGS', 'Borrowings'), series('EQUITY', 'Equity')]"
                        [format]="moneyFormat()" />
       </div>
     </section>
@@ -78,7 +72,7 @@
               </li>
             }
           </ul>
-          <p class="hint">{{ p.periodEnd.slice(0, 4) }} compared with the year before.</p>
+          <p class="hint">{{ yearLabel(p.periodEnd) }} compared with the year before.</p>
         </article>
       }
       @if (latestAltman(); as a) {
@@ -94,7 +88,7 @@
           }
           <ul class="history">
             @for (z of h.altman; track z.periodEnd) {
-              <li>{{ z.periodEnd.slice(0, 4) }}: {{ z.z !== null ? z.z.toFixed(2) : '—' }}</li>
+              <li>{{ yearLabel(z.periodEnd) }}: {{ z.z !== null ? z.z.toFixed(2) : '—' }}</li>
             }
           </ul>
           <p class="hint">Above 2.6 safe · 1.1–2.6 grey · below 1.1 distress (Z″ with book values).</p>
@@ -148,10 +142,10 @@
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th scope="col">Item</th>@for (y of years(); track y.periodEnd) { <th scope="col">{{ y.periodEnd.slice(0, 4) }}</th> }</tr>
+            <tr><th scope="col">Item</th>@for (y of years(); track y.periodEnd) { <th scope="col">{{ yearLabel(y.periodEnd) }}</th> }</tr>
           </thead>
           <tbody>
-            @for (row of tableRows; track row.metric) {
+            @for (row of tableRows(); track row.metric) {
               <tr>
                 <th scope="row">{{ row.label }}</th>
                 @for (y of years(); track y.periodEnd) {
@@ -162,19 +156,64 @@
           </tbody>
         </table>
       </div>
-      <p class="hint">Hover a number to see the IFRS label it was read from.</p>
-      <h3>Sources</h3>
+      <p class="hint">Hover a number to see where it was read from.</p>
+      <h3>Where each year comes from</h3>
       <ul class="sources">
         @for (s of v.sources; track s.periodEnd) {
           <li>
-            {{ s.periodEnd.slice(0, 4) }}:
-            @if (s.viewerUrl) {
-              <a [href]="s.viewerUrl" target="_blank" rel="noopener">annual report {{ s.filingPeriodEnd?.slice(0, 4) }}</a>
-            } @else { annual report {{ s.filingPeriodEnd?.slice(0, 4) }} }
-            @if (s.filingPeriodEnd && s.filingPeriodEnd.slice(0, 4) !== s.periodEnd.slice(0, 4)) { (comparative figures) }
+            {{ yearLabel(s.periodEnd) }}:
+            @if (s.kind === 'REPORT') {
+              <a [routerLink]="['/reports', s.reportId]">{{ s.filename }}</a>
+              @if (isComparative(s)) { (prior-year figures shown in that report) }
+            } @else {
+              @if (s.viewerUrl) {
+                <a [href]="s.viewerUrl" target="_blank" rel="noopener">official annual filing {{ s.documentPeriodEnd?.slice(0, 4) }}</a>
+              } @else { official annual filing {{ s.documentPeriodEnd?.slice(0, 4) }} }
+            }
           </li>
         }
       </ul>
+    </section>
+
+    <section class="card filings" aria-labelledby="filings-title">
+      <h2 id="filings-title">More years from official filings <app-info-tip term="officialFilings" /></h2>
+      @if (v.filings; as f) {
+        <p>Years your reports don't cover are added from the official filings of <strong>{{ f.name }}</strong>.
+          Your reports always come first.</p>
+        <button type="button" class="small plain" (click)="removeFilings()">Remove official filings</button>
+      } @else if (matches(); as list) {
+        @if (list.length === 0) {
+          <p class="muted">No listed company with this name was found in the official filings. Only companies listed on an
+            EU-regulated market publish them.</p>
+          <button type="button" class="small plain" (click)="cancelFilings()">Close</button>
+        } @else {
+          <p>{{ list.length === 1 ? 'Is this the company?' : 'Which of these is the company?' }}</p>
+          <ul class="hit-list">
+            @for (m of list; track m.lei) {
+              <li>
+                <span class="hit-name">{{ m.name }}</span>
+                <button type="button" class="small" (click)="useFilings(m)" [disabled]="linking() !== null"
+                        [attr.aria-label]="'Use the filings of ' + m.name">
+                  {{ linking() === m.lei ? 'Reading filings…' : 'Use this one' }}
+                </button>
+              </li>
+            }
+          </ul>
+          <button type="button" class="small plain" (click)="cancelFilings()" [disabled]="linking() !== null">Cancel</button>
+          @if (linking()) {
+            <p class="muted" role="status">Reading the official filings… this can take up to a minute.</p>
+          }
+        }
+      } @else {
+        <p class="muted">For a company listed on an EU stock market, Mentalist can add earlier years from its official annual
+          filings, so the trend covers more history. This is optional and counts as one company import.</p>
+        <button type="button" class="small plain" (click)="findFilings()" [disabled]="finding()">
+          {{ finding() ? 'Searching…' : 'Fetch more years from official filings' }}
+        </button>
+      }
+      @if (filingsError()) {
+        <p class="error" role="alert">{{ filingsError() }}</p>
+      }
     </section>
 
     <p class="disclaimer">

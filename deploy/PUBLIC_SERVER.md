@@ -40,6 +40,19 @@ and ports 80 and 443 open to the internet.
      sudo netfilter-persistent save
      ```
 
+### Option C: your own Windows PC + Cloudflare Tunnel (€0, no card)
+
+No server, no open ports and no domain. Install Docker Desktop, then in
+PowerShell in the project folder run:
+
+    powershell -ExecutionPolicy Bypass -File deploy\public\start-tunnel.ps1
+
+It creates `.env`, builds everything and prints a public
+`https://….trycloudflare.com` address. The site is online while the PC is on;
+the free "quick tunnel" address changes when the tunnel restarts. For a fixed
+address, create a named tunnel in your Cloudflare account (public hostname →
+`http://caddy:80`) and put its token in `.env` as `TUNNEL_TOKEN`.
+
 ### Option B: Hetzner Cloud (from about €6/month, EU)
 
 Create a server with Ubuntu 24.04 and 8 GB RAM if your budget allows (4 GB

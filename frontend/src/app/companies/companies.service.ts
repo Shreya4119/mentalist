@@ -112,7 +112,38 @@ export interface CompanyView {
   importNote: string | null;
 }
 
-/** Listed EU companies read from their official annual filings (ESEF). */
+/** A company from the signed-in person's own analysed reports. */
+export interface MyCompanySummary {
+  key: string;
+  name: string;
+  reports: number;
+  firstYear: string | null;
+  lastYear: string | null;
+  yearsOfData: number;
+  currency: string | null;
+  linkedLei: string | null;
+}
+
+/** Where one year's figures came from: one of your reports, or an official filing. */
+export interface MyYearSource {
+  periodEnd: string;
+  kind: 'REPORT' | 'FILING';
+  reportId: string | null;
+  filename: string | null;
+  documentPeriodEnd: string | null;
+  viewerUrl: string | null;
+  concepts: Record<string, string>;
+}
+
+export interface MyCompanyView {
+  company: MyCompanySummary;
+  history: CompanyHistory;
+  sources: MyYearSource[];
+  notes: string[];
+  filings: { lei: string; name: string; importedAt: string | null } | null;
+}
+
+/** Companies from your reports, plus (opt-in) official EU filings (ESEF). */
 @Injectable({ providedIn: 'root' })
 export class CompaniesService {
   private readonly http = inject(HttpClient);
@@ -123,6 +154,24 @@ export class CompaniesService {
 
   search(q: string): Observable<SearchHit[]> {
     return this.http.get<SearchHit[]>('/api/companies/search', { params: { q } });
+  }
+
+  /** Companies of your own analysed reports, A–Z. */
+  mine(): Observable<MyCompanySummary[]> {
+    return this.http.get<MyCompanySummary[]>('/api/companies/mine');
+  }
+
+  mineGet(key: string): Observable<MyCompanyView> {
+    return this.http.get<MyCompanyView>(`/api/companies/mine/${encodeURIComponent(key)}`);
+  }
+
+  /** Opt in: add years from this listed company's official filings (counts as one import). */
+  linkFilings(key: string, lei: string): Observable<MyCompanyView> {
+    return this.http.post<MyCompanyView>(`/api/companies/mine/${encodeURIComponent(key)}/filings`, { lei });
+  }
+
+  unlinkFilings(key: string): Observable<MyCompanyView> {
+    return this.http.delete<MyCompanyView>(`/api/companies/mine/${encodeURIComponent(key)}/filings`);
   }
 
   countries(): Observable<Country[]> {
@@ -162,4 +211,10 @@ export function pct(v: number | null | undefined, digits = 1): string {
 
 export function times(v: number | null | undefined): string {
   return v === null || v === undefined ? '—' : `${v.toFixed(2)}×`;
+}
+
+/** "2025" for calendar years, "FY25" for years ending in another month (e.g. Indian years ending in March). */
+export function yearLabel(periodEnd: string): string {
+  const month = Number(periodEnd.slice(5, 7));
+  return month === 12 ? periodEnd.slice(0, 4) : `FY${periodEnd.slice(2, 4)}`;
 }
