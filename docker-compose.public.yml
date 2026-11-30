@@ -64,6 +64,8 @@ services:
       OLLAMA_BASE_URL: http://ollama:11434
       STORAGE_DIR: /data/uploads
       GEMINI_API_KEY: ${GEMINI_API_KEY:?Set GEMINI_API_KEY in .env}
+      # Optional free backup for report analysis when Gemini is busy (console.groq.com)
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env}
       # Public server: people sign up, see only their own reports plus your
@@ -81,6 +83,9 @@ services:
       # Annual reports are rarely above 50 MB; a lower cap limits abuse and memory use.
       REPORTS_MAX_UPLOAD_MB: ${REPORTS_MAX_UPLOAD_MB:-60}
       REPORTS_MAX_REQUEST_MB: ${REPORTS_MAX_REQUEST_MB:-70}
+      # Optional: Gemini models to ask when the main one is busy (comma-separated)
+      REPORTS_GEMINI_FALLBACK_MODELS: ${REPORTS_GEMINI_FALLBACK_MODELS:-}
+      REPORTS_PDF_MODE: ${REPORTS_PDF_MODE:-text-first}
       JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=70"
       LOGGING_LEVEL_COM_HRRAGASSISTANT_BACKEND: info
     volumes:

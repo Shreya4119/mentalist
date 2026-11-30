@@ -63,7 +63,7 @@
         <div>
           <p class="progress-title">{{ r.analysisStatus === 'PENDING' ? 'Queued for analysis…' : 'Reading the report…' }}</p>
           <p class="muted">
-            {{ r.provider === 'claude' ? 'Claude' : 'Gemini' }} is reading every page, including tables and charts.
+            {{ providerName(r.provider) }} is reading the report, including its tables.
             Large annual reports can take 1–3 minutes. · {{ elapsed() }}
           </p>
         </div>
@@ -255,7 +255,7 @@
 
       <p class="disclaimer">{{ a.disclaimer }}</p>
       <p class="muted small">
-        Analysed with {{ a.provider === 'claude' ? 'Anthropic Claude' : 'Google Gemini' }} ({{ a.model }}) on
+        Analysed with {{ providerName(a.provider) }} ({{ a.model }}) on
         {{ a.generatedAt | date: 'medium' }}.
       </p>
     }

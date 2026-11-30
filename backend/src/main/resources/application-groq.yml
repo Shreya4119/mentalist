@@ -11,7 +11,7 @@ spring:
       base-url: https://api.groq.com/openai/v1
       api-key: ${GROQ_API_KEY}
       chat:
-        model: ${GROQ_CHAT_MODEL:llama-3.3-70b-versatile}
+        model: ${GROQ_CHAT_MODEL:openai/gpt-oss-120b}
 
 app:
   observability:

@@ -80,8 +80,11 @@ public class ReportAnalysisWorker {
                         analyzer.limits(), analyzer.label());
             }
 
-            ReportAnalyzer.Result result = analyzeWithRetry(analyzer, prepared.source(), analysisId);
+            Answered answered = analyzeWithRetry(analyzer, prepared.source(), analysisId);
+            ReportAnalyzer.Result result = answered.result();
+            analyzer = answered.analyzer();
             List<String> notes = new ArrayList<>(prepared.notes());
+            notes.addAll(answered.notes());
             notes.addAll(result.processingNotes());
             int found = figuresFound(result.extraction());
             if (found < 4) {
@@ -115,14 +118,36 @@ public class ReportAnalysisWorker {
         }
     }
 
-    /** Retries rate limits, overloads, timeouts and malformed answers; gives up at once on anything else. */
-    private ReportAnalyzer.Result analyzeWithRetry(ReportAnalyzer analyzer, ReportAnalyzer.Source source, UUID analysisId) throws Exception {
+    /** The answer and which provider gave it (another one when the chosen provider was busy). */
+    record Answered(ReportAnalyzer.Result result, ReportAnalyzer analyzer, List<String> notes) {
+    }
+
+    /**
+     * Retries rate limits, overloads, timeouts and malformed answers; gives up at
+     * once on anything else. When the chosen provider is busy and another one is
+     * configured (e.g. Gemini overloaded, Groq has a key), the other one is asked
+     * right away instead of waiting; the analysis says which provider answered.
+     */
+    private Answered analyzeWithRetry(ReportAnalyzer chosen, ReportAnalyzer.Source source, UUID analysisId) throws Exception {
+        List<ReportAnalyzer> backups = new ArrayList<>(analyzers.all().stream()
+                .filter(a -> a.configured() && !a.id().equals(chosen.id())).toList());
+        ReportAnalyzer current = chosen;
+        List<String> notes = new ArrayList<>();
         for (int attempt = 1; ; attempt++) {
             try {
-                return analyzer.analyze(source);
+                return new Answered(current.analyze(source), current, notes);
             } catch (Exception e) {
-                boolean retry = attempt < RetryPolicy.MAX_ATTEMPTS && RetryPolicy.isTransient(e,
+                boolean transientError = RetryPolicy.isTransient(e,
                         c -> c instanceof RestClientResponseException r ? r.getStatusCode().value() : -1);
+                if (transientError && !backups.isEmpty()) {
+                    ReportAnalyzer next = backups.remove(0);
+                    log.warn("Analysis {}: {} busy ({}); asking {} instead", analysisId, current.label(), e.getMessage(), next.label());
+                    notes.add(current.label() + " was busy, so " + next.label() + " analysed this report.");
+                    current = next;
+                    attempt--; // a different provider: its own attempts
+                    continue;
+                }
+                boolean retry = attempt < RetryPolicy.MAX_ATTEMPTS && transientError;
                 if (!retry) {
                     throw e;
                 }

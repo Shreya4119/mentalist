@@ -96,8 +96,15 @@ final class AnalyzerSupport {
                 case 404 -> "The configured model was not found. Check the model name in the settings.";
                 case 413 -> "The file is too large for this provider.";
                 case 429 -> "Rate limit or quota reached. Wait a minute and try again, or switch provider.";
+                case 500, 502, 503, 504, 529 -> null;
                 default -> "The provider returned an error.";
             };
+            if (hint == null) {
+                // Overloaded or briefly down: nothing wrong with the report, and the raw JSON doesn't help anyone.
+                return new IllegalStateException(provider + " is very busy right now (HTTP " + r.getStatusCode().value()
+                        + "). This isn't a problem with your report: Mentalist retried for a few minutes. "
+                        + "Please click Try again a little later.", e);
+            }
             return new IllegalStateException(provider + ": " + hint + " (HTTP " + r.getStatusCode().value() + ": " + detail + ")", e);
         }
         if (tookTooLong(e)) {

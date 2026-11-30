@@ -35,6 +35,14 @@ spring:
       port: ${REDIS_PORT:6379}
 
   ai:
+    # Spring AI retries a busy chat model up to 10 times over minutes by default; fail fast
+    # instead, so the chat fallback (Groq) answers while the person is still waiting.
+    retry:
+      max-attempts: 2
+      backoff:
+        initial-interval: 1s
+        multiplier: 2
+        max-interval: 4s
     # Which provider backs each model type. Chat defaults to local Ollama;
     # the "gemini" and "groq" profiles switch it to the OpenAI-compatible
     # client. Embeddings always stay on Ollama (nomic-embed-text, 768 dims) --
@@ -119,6 +127,16 @@ app:
     gemini:
       api-key: ${GEMINI_API_KEY:}
       model: ${REPORTS_GEMINI_MODEL:gemini-3.8-flash}
+      # Asked in order when the main model is overloaded (HTTP 503) or out of quota, e.g. a flash-lite model
+      # from AI Studio's model list. Comma-separated; empty = no fallback.
+      fallback-models: ${REPORTS_GEMINI_FALLBACK_MODELS:}
+    groq:
+      # Free key at console.groq.com (no card). Reads text only; long reports are cut to the key pages.
+      api-key: ${GROQ_API_KEY:}
+      model: ${REPORTS_GROQ_MODEL:openai/gpt-oss-120b}
+      base-url: ${REPORTS_GROQ_BASE_URL:https://api.groq.com/openai}
+      # Free tier: ~8,000 tokens a minute per request. Reports are condensed to their figure lines to fit.
+      max-input-chars: ${REPORTS_GROQ_MAX_INPUT_CHARS:10000}
     claude:
       api-key: ${ANTHROPIC_API_KEY:}
       model: ${REPORTS_CLAUDE_MODEL:claude-sonnet-5-5}

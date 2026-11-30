@@ -41,6 +41,8 @@ public class ChatService {
     private final MeterRegistry meterRegistry;
     private final double costPer1kTokensUsd;
     private final String chatProvider;
+    private final ChatFallback fallback;
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(ChatService.class);
 
     public ChatService(
             ChatClient chatClient,
@@ -51,7 +53,8 @@ public class ChatService {
             RedisTemplate<String, CachedAnswer> answerCacheTemplate,
             MeterRegistry meterRegistry,
             @Value("${app.observability.cost-per-1k-tokens-usd}") double costPer1kTokensUsd,
-            @Value("${spring.ai.model.chat:ollama}") String chatProvider) {
+            @Value("${spring.ai.model.chat:ollama}") String chatProvider,
+            @org.springframework.beans.factory.annotation.Autowired(required = false) ChatFallback fallback) {
         this.chatClient = chatClient;
         this.conversationRepository = conversationRepository;
         this.chatMessageRepository = chatMessageRepository;
@@ -61,6 +64,7 @@ public class ChatService {
         this.meterRegistry = meterRegistry;
         this.costPer1kTokensUsd = costPer1kTokensUsd;
         this.chatProvider = chatProvider;
+        this.fallback = fallback;
     }
 
     /**
@@ -99,24 +103,44 @@ public class ChatService {
                         .map(c -> new ChatCitation(assistantMessage.getId(), c.documentId(), c.filename(), c.chunkIndex(), c.chunkText()))
                         .toList();
             } else {
-                ChatResponse chatResponse = chatClient.prompt()
-                        .messages(priorMessages)
-                        .user(question)
-                        .system(RagPrompts.REPORT_SYSTEM_PROMPT)
-                        .advisors(a -> {
-                            if (documentId != null) {
-                                a.param(QuestionAnswerAdvisor.FILTER_EXPRESSION, "document_id == '" + documentId + "'");
-                            }
-                        })
-                        .call()
-                        .chatResponse();
+                ChatResponse chatResponse = null;
+                ChatFallback.Answer fallbackAnswer = null;
+                try {
+                    chatResponse = chatClient.prompt()
+                            .messages(priorMessages)
+                            .user(question)
+                            .system(RagPrompts.REPORT_SYSTEM_PROMPT)
+                            .advisors(a -> {
+                                if (documentId != null) {
+                                    a.param(QuestionAnswerAdvisor.FILTER_EXPRESSION, "document_id == '" + documentId + "'");
+                                }
+                            })
+                            .call()
+                            .chatResponse();
+                } catch (RuntimeException e) {
+                    // Main model overloaded or out of quota: the other provider answers from the same passages.
+                    if (fallback == null || !fallback.available() || !ChatFallback.isBusy(e)) {
+                        throw e;
+                    }
+                    log.warn("Chat model busy ({}); answering with {}", e.getMessage(), fallback.label());
+                    try {
+                        fallbackAnswer = fallback.ask(RagPrompts.REPORT_SYSTEM_PROMPT, priorMessages, question, documentId);
+                    } catch (Exception fe) {
+                        e.addSuppressed(fe);
+                        throw e;
+                    }
+                }
 
-                answer = chatResponse.getResult().getOutput().getText();
+                answer = chatResponse != null ? chatResponse.getResult().getOutput().getText() : fallbackAnswer.text();
                 assistantMessage = new ChatMessage(resolvedConversationId, MessageRole.ASSISTANT, answer);
                 chatMessageRepository.save(assistantMessage);
 
-                citations = extractCitations(chatResponse, assistantMessage.getId());
-                recordTokenUsage(chatResponse);
+                if (chatResponse != null) {
+                    citations = extractCitations(chatResponse, assistantMessage.getId());
+                    recordTokenUsage(chatResponse);
+                } else {
+                    citations = citationsFrom(fallbackAnswer.passages(), assistantMessage.getId());
+                }
 
                 if (isNewConversation) {
                     cacheAnswer(question, documentId, answer, citations);
@@ -243,6 +267,10 @@ public class ChatService {
     @SuppressWarnings("unchecked")
     private List<ChatCitation> extractCitations(ChatResponse chatResponse, UUID assistantMessageId) {
         List<Document> retrieved = chatResponse.getMetadata().get(QuestionAnswerAdvisor.RETRIEVED_DOCUMENTS);
+        return citationsFrom(retrieved, assistantMessageId);
+    }
+
+    private static List<ChatCitation> citationsFrom(List<Document> retrieved, UUID assistantMessageId) {
         if (retrieved == null) {
             return List.of();
         }

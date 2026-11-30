@@ -90,6 +90,13 @@ export class ReportDetailPage implements OnInit, OnDestroy {
     return !!r && isInFlight(r);
   });
   readonly configuredProviders = computed(() => this.providers().filter((p) => p.configured));
+
+  /** Display name of a provider id, e.g. "groq" -> "Groq (free)". */
+  providerName(id: string | null | undefined): string {
+    const known = this.providers().find((p) => p.id === id)?.label;
+    if (known) return known;
+    return id === 'claude' ? 'Anthropic Claude' : id === 'groq' ? 'Groq' : 'Google Gemini';
+  }
   readonly elapsed = computed(() => {
     const r = this.report();
     if (!r?.analysisRequestedAt) {

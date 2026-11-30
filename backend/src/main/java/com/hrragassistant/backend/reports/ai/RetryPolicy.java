@@ -10,16 +10,16 @@ import java.util.Set;
  */
 public final class RetryPolicy {
 
-    public static final int MAX_ATTEMPTS = 3;
+    public static final int MAX_ATTEMPTS = 4;
 
     private static final Set<Integer> TRANSIENT_STATUS = Set.of(408, 425, 429, 500, 502, 503, 504, 529);
 
     private RetryPolicy() {
     }
 
-    /** Seconds to wait before attempt {@code nextAttempt} (2 or 3). */
+    /** Seconds to wait before attempt {@code nextAttempt} (2, 3 or 4): about 2.5 minutes in all, enough for most demand spikes. */
     public static long backoffSeconds(int nextAttempt) {
-        return nextAttempt <= 2 ? 15 : 45;
+        return nextAttempt <= 2 ? 15 : nextAttempt == 3 ? 45 : 90;
     }
 
     public static boolean isTransientStatus(int status) {

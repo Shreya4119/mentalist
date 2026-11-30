@@ -17,6 +17,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientResponseException;
 
 /**
  * Google Gemini via the generateContent REST API. Gemini reads PDFs
@@ -38,14 +39,19 @@ public class GeminiReportAnalyzer implements ReportAnalyzer {
 
     private final String apiKey;
     private final String model;
+    /** Models to ask, in order, when the main one is overloaded or out of quota (e.g. a "flash-lite" model). */
+    private final List<String> fallbackModels;
     private final RestClient http;
 
     public GeminiReportAnalyzer(
             @Value("${app.reports.gemini.api-key:}") String apiKey,
             @Value("${app.reports.gemini.model:gemini-3.8-flash}") String model,
-            @Value("${app.reports.gemini.base-url:https://generativelanguage.googleapis.com}") String baseUrl) {
+            @Value("${app.reports.gemini.base-url:https://generativelanguage.googleapis.com}") String baseUrl,
+            @Value("${app.reports.gemini.fallback-models:}") String fallbackModels) {
         this.apiKey = apiKey;
         this.model = model;
+        this.fallbackModels = java.util.Arrays.stream(fallbackModels.split(","))
+                .map(String::trim).filter(m -> !m.isEmpty() && !m.equals(model)).toList();
         this.http = AnalyzerSupport.restClient(baseUrl);
     }
 
@@ -106,14 +112,39 @@ public class GeminiReportAnalyzer implements ReportAnalyzer {
                     "responseSchema", ExtractionSchema.build(ExtractionSchema.Dialect.GEMINI),
                     "maxOutputTokens", 16384));
 
-            String response = http.post()
-                    .uri("/v1beta/models/{model}:generateContent", model)
-                    .header("x-goog-api-key", apiKey)
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .body(AnalyzerSupport.JSON.writeValueAsString(body))
-                    .retrieve()
-                    .body(String.class);
-
+            String json = AnalyzerSupport.JSON.writeValueAsString(body);
+            String response = null;
+            RestClientResponseException busy = null;
+            for (String m : modelsToTry()) {
+                try {
+                    response = http.post()
+                            .uri("/v1beta/models/{model}:generateContent", m)
+                            .header("x-goog-api-key", apiKey)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .body(json)
+                            .retrieve()
+                            .body(String.class);
+                    if (busy != null) {
+                        notes.add(model + " was busy, so " + m + " read this report.");
+                    }
+                    break;
+                } catch (RestClientResponseException e) {
+                    int status = e.getStatusCode().value();
+                    boolean fallback = !m.equals(model);
+                    if (fallback && (status == 404 || status == 400)) {
+                        continue; // a fallback model that isn't available: keep the original problem
+                    }
+                    if (!RetryPolicy.isTransientStatus(status)) {
+                        throw e;
+                    }
+                    if (busy == null) {
+                        busy = e;
+                    }
+                }
+            }
+            if (response == null) {
+                throw busy;
+            }
             return new Result(AnalyzerSupport.parseExtraction(readText(response)), notes);
         } catch (IllegalStateException e) {
             throw e;
@@ -124,6 +155,14 @@ public class GeminiReportAnalyzer implements ReportAnalyzer {
                 deleteFile(uploadedFileName);
             }
         }
+    }
+
+    /** The configured model first, then the fallbacks. */
+    List<String> modelsToTry() {
+        List<String> all = new ArrayList<>();
+        all.add(model);
+        all.addAll(fallbackModels);
+        return all;
     }
 
     /** Pulls the JSON text out of a generateContent response, failing clearly on blocks and truncation. */
