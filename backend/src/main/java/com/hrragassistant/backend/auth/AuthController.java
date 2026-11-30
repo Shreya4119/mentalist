@@ -69,7 +69,7 @@ public class AuthController {
             return error(HttpStatus.BAD_REQUEST, bot);
         }
         if (!request.acceptedTerms()) {
-            return error(HttpStatus.BAD_REQUEST, "Please confirm that you've read how Mentalist works and what it isn't.");
+            return error(HttpStatus.BAD_REQUEST, "Please confirm that you've read how RedFlag Radar works and what it isn't.");
         }
         String problem = SignupRules.problem(request.username(), request.password());
         if (problem != null) {
@@ -80,7 +80,7 @@ public class AuthController {
             return error(HttpStatus.CONFLICT, "That username is taken. Please choose another.");
         }
         if (hosting.maxUsers() > 0 && userRepository.count() >= hosting.maxUsers()) {
-            return error(HttpStatus.SERVICE_UNAVAILABLE, "Mentalist isn't taking new accounts right now. Please try again later.");
+            return error(HttpStatus.SERVICE_UNAVAILABLE, "RedFlag Radar isn't taking new accounts right now. Please try again later.");
         }
         throttles.acquireSignup(ClientAddress.of(http, hosting.trustForwardedFor()));
         User user = userRepository.save(new User(username, passwordEncoder.encode(request.password()), Role.USER));

@@ -1,4 +1,4 @@
-# Starts Mentalist on this Windows PC and puts it on the internet through a
+# Starts RedFlag Radar on this Windows PC and puts it on the internet through a
 # Cloudflare Tunnel: no server, no open ports, no domain needed.
 #
 #   powershell -ExecutionPolicy Bypass -File deploy\public\start-tunnel.ps1
@@ -102,7 +102,7 @@ if ($kind -eq 'named') {
         if ($all.Count -gt 0 -and $tlog -match 'Registered tunnel connection') { $url = $all[$all.Count - 1].Value } else { Start-Sleep -Seconds 2 }
     }
     if ($url) {
-        Write-Host "Mentalist is live: $url" -ForegroundColor Green
+        Write-Host "RedFlag Radar is live: $url" -ForegroundColor Green
         Write-Host 'This address changes every time the tunnel restarts (quick tunnels are for demos).'
     } else {
         Warn "No address yet. Run: docker compose -f docker-compose.public.yml -f docker-compose.tunnel.yml --profile quick logs $tunnel"

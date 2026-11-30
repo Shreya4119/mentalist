@@ -99,7 +99,7 @@ public class ReportAnalysisWorker {
 
             // Make the computed analysis citable in "Ask questions about this report".
             try {
-                ingestionService.addSupplementalText(document.getId(), document.getFilename() + " (Mentalist analysis)",
+                ingestionService.addSupplementalText(document.getId(), document.getFilename() + " (RedFlag Radar analysis)",
                         view.toSearchableText(document.getFilename()));
             } catch (Exception e) {
                 log.warn("Could not index analysis text for report {}: {}", document.getId(), e.getMessage());

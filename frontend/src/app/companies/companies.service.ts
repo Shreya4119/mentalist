@@ -143,7 +143,7 @@ export interface MyCompanyView {
   filings: { lei: string; name: string; importedAt: string | null } | null;
 }
 
-/** Companies from your reports, plus (opt-in) official EU filings (ESEF). */
+/** Companies from your reports (any country), plus opt-in official filings for EU-listed companies (ESEF). */
 @Injectable({ providedIn: 'root' })
 export class CompaniesService {
   private readonly http = inject(HttpClient);

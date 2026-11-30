@@ -56,7 +56,7 @@ public record ReportAnalysisView(
     public String toSearchableText(String filename) {
         StringBuilder sb = new StringBuilder();
         BalanceSheetExtraction x = extraction;
-        sb.append("Mentalist AI analysis of ").append(filename).append(" (")
+        sb.append("RedFlag Radar AI analysis of ").append(filename).append(" (")
                 .append(nullToDash(x.companyName())).append(", ").append(nullToDash(x.reportingPeriod())).append(").\n");
         if (health.score() != null) {
             sb.append("Financial health score: ").append(health.score()).append("/100 (").append(health.rating()).append("). ");

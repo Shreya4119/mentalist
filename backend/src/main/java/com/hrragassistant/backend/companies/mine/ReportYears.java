@@ -91,7 +91,29 @@ public final class ReportYears {
         if (unit == null) {
             return 1;
         }
+        // Chinese, Japanese and Korean scale words: 千 thousand, 万/萬 ten thousand, 百万 million, 亿/億 hundred million.
+        if (unit.contains("百万") || unit.contains("백만")) {
+            return 1e6;
+        }
+        if (unit.contains("亿") || unit.contains("億") || unit.contains("억")) {
+            return 1e8;
+        }
+        if (unit.contains("万") || unit.contains("萬") || unit.contains("만")) {
+            return 1e4;
+        }
+        if (unit.contains("千") || unit.contains("천")) {
+            return 1e3;
+        }
         String u = unit.toLowerCase(Locale.ROOT);
+        if (u.contains("hundred-million") || u.contains("hundred million") || u.contains("100 million") || u.contains("100m")) {
+            return 1e8;
+        }
+        if (u.contains("ten-thousand") || u.contains("ten thousand") || u.contains("10,000") || u.contains("10 thousand")) {
+            return 1e4;
+        }
+        if (u.contains("trillion") || u.matches(".*\\b(tn|trn)\\b.*")) {
+            return 1e12;
+        }
         if (u.contains("crore") || u.contains(" cr") || u.endsWith("cr")) {
             return 1e7;
         }
@@ -112,6 +134,8 @@ public final class ReportYears {
 
     // ---------------------------------------------------------------- periods
 
+    /** 2025年3月31日 or 2025年3月 (Chinese and Japanese). */
+    private static final Pattern CJK_DATE = Pattern.compile("(\\d{4})\\s*年\\s*(\\d{1,2})\\s*月(?:\\s*(\\d{1,2})\\s*日)?");
     private static final Pattern ISO = Pattern.compile("\\b(\\d{4})-(\\d{1,2})-(\\d{1,2})\\b");
     private static final Pattern NUMERIC = Pattern.compile("\\b(\\d{1,2})[./](\\d{1,2})[./](\\d{4})\\b");
     private static final Pattern DAY_MONTH_YEAR = Pattern.compile("\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+([a-z]{3,9})\\.?,?\\s+(\\d{4})\\b");
@@ -132,10 +156,17 @@ public final class ReportYears {
             return null;
         }
         String t = text.toLowerCase(Locale.ROOT).replace('–', '-');
-        boolean indian = currency != null && currency.trim().equalsIgnoreCase("INR");
+        // Most Indian and Japanese companies close their year on 31 March.
+        String cur = currency == null ? "" : currency.trim().toUpperCase(Locale.ROOT);
+        boolean indian = cur.equals("INR") || cur.equals("JPY");
         // Explicit dates first; when a text names several (e.g. "Jan 2024 - Dec 2024"), the period ends at the latest.
         LocalDate best = null;
-        Matcher m = ISO.matcher(t);
+        Matcher m = CJK_DATE.matcher(t);
+        while (m.find()) {
+            best = later(best, m.group(3) != null ? date(m.group(1), m.group(2), m.group(3))
+                    : YearMonth.of(Integer.parseInt(m.group(1)), Integer.parseInt(m.group(2))).atEndOfMonth());
+        }
+        m = ISO.matcher(t);
         while (m.find()) {
             best = later(best, date(m.group(1), m.group(2), m.group(3)));
         }

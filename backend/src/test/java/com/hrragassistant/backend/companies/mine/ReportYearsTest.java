@@ -59,6 +59,24 @@ class ReportYearsTest {
     }
 
     @Test
+    void asianUnitsAndDatesFromReportsWorldwide() {
+        assertThat(ReportYears.unitFactor("JPY millions (百万円)")).isEqualTo(1e6);
+        assertThat(ReportYears.unitFactor("百万円")).isEqualTo(1e6);
+        assertThat(ReportYears.unitFactor("CNY ten-thousands (万元)")).isEqualTo(1e4);
+        assertThat(ReportYears.unitFactor("CNY hundred-millions (亿元)")).isEqualTo(1e8);
+        assertThat(ReportYears.unitFactor("億円")).isEqualTo(1e8);
+        assertThat(ReportYears.unitFactor("千元")).isEqualTo(1e3);
+        assertThat(ReportYears.unitFactor("KRW 백만원")).isEqualTo(1e6);
+        assertThat(ReportYears.unitFactor("JPY trillion")).isEqualTo(1e12);
+        assertThat(ReportYears.periodEnd("2025年3月31日", "JPY")).isEqualTo(LocalDate.of(2025, 3, 31));
+        assertThat(ReportYears.periodEnd("截至2024年12月31日止年度", "CNY")).isEqualTo(LocalDate.of(2024, 12, 31));
+        assertThat(ReportYears.periodEnd("2024年12月", "CNY")).isEqualTo(LocalDate.of(2024, 12, 31));
+        assertThat(ReportYears.periodEnd("Fiscal year ended March 31, 2026", "JPY")).isEqualTo(LocalDate.of(2026, 3, 31));
+        assertThat(ReportYears.periodEnd("2025", "JPY")).isEqualTo(LocalDate.of(2025, 3, 31)); // Japanese years usually end in March
+        assertThat(ReportYears.periodEnd("2025", "USD")).isEqualTo(LocalDate.of(2025, 12, 31));
+    }
+
+    @Test
     void aReportGivesItsYearAndThePriorYear() {
         List<YearFigures> ys = ReportYears.years(report("Infosys Limited", "FY 2024-25", "FY 2023-24", 100, 80.0, 20, 15.0));
         assertThat(ys).hasSize(2);

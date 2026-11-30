@@ -18,7 +18,7 @@ import com.hrragassistant.backend.reports.prep.ReportDigest;
 /**
  * Groq (free tier, no card): fast open models such as OpenAI's gpt-oss-120b through
  * an OpenAI-compatible API. Groq reads text only, so it analyses reports
- * from their text (Mentalist's text-first reading), not from page images;
+ * from their text (RedFlag Radar's text-first reading), not from page images;
  * scans and photos still need Gemini or Claude.
  *
  * The free tier allows only about 8,000 tokens per minute per request, so

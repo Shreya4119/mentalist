@@ -3,7 +3,7 @@ package com.hrragassistant.backend.planning.analysis;
 import java.util.List;
 
 /**
- * What a person or household tells Mentalist about its finances. With
+ * What a person or household tells RedFlag Radar about its finances. With
  * {@code individual = true} the check is for one person: adults is 1 and
  * dependants 0 whatever was sent, and the wording says "you", not
  * "your household". All amounts are in the

@@ -3,7 +3,7 @@ package com.hrragassistant.backend.companies.xbrl;
 import java.util.List;
 
 /**
- * The yearly figures Mentalist reads from official IFRS filings (ESEF), and
+ * The yearly figures RedFlag Radar reads from official IFRS filings (ESEF), and
  * which IFRS taxonomy concepts carry them, in order of preference. Companies
  * label the same thing slightly differently, so each metric lists fallbacks.
  */

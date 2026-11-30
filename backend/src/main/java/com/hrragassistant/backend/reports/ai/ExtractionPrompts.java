@@ -19,6 +19,12 @@ public final class ExtractionPrompts {
               dataQualityNotes.
             - Stay factual and educational. Never recommend buying, holding or selling, and never
               give personal investment advice.
+            - Reports come from any country and in any language (for example Chinese, Japanese,
+              Hindi, German). Always write every text field in clear, plain English. Keep the
+              company's name as reported, adding its English name in brackets if it differs.
+            - "currency" is the ISO code (INR, CNY, JPY, USD, EUR, ...). Write "unit" in English
+              with the scale, e.g. "INR crore", "JPY millions", "CNY ten-thousands (万元)",
+              "CNY hundred-millions (亿元)", and keep all figures in that one unit.
             """;
 
     public static final String INSTRUCTION = """

@@ -36,7 +36,7 @@ import { PlanningService, SnapshotDetail, SnapshotSummary } from './planning.ser
             <li><strong>See your next step</strong>: the order that builds security, and whether each goal is on track.</li>
           </ol>
           <p class="privacy">
-            Only you can see your numbers. Mentalist never connects to your bank, and nothing is computed by AI: every number
+            Only you can see your numbers. RedFlag Radar never connects to your bank, and nothing is computed by AI: every number
             comes from fixed, published formulas. Rules are available for Germany and the Netherlands.
           </p>
           <div><a class="button-link" routerLink="/plan/check">Start my health check</a></div>

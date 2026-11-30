@@ -1,4 +1,4 @@
-# Mentalist on ONE small public server, with HTTPS.
+# RedFlag Radar on ONE small public server, with HTTPS.
 # Step-by-step guide: deploy/PUBLIC_SERVER.md
 #
 #   ./deploy/public/make-env.sh                         # once: creates .env with your domain, key and fresh secrets

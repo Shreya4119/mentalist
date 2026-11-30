@@ -1,12 +1,12 @@
 import { expect, login, openChat, test } from './fixtures/mock-api';
 
 test.describe('Authentication & access control', () => {
-  test('AUTH-01 login page shows Mentalist branding and demo hint', async ({ page, api }) => {
+  test('AUTH-01 login page shows RedFlag Radar branding and demo hint', async ({ page, api }) => {
     await page.goto('/login');
-    await expect(page).toHaveTitle(/Mentalist/);
-    await expect(page.getByRole('heading', { name: 'Mentalist' })).toBeVisible();
+    await expect(page).toHaveTitle(/RedFlag Radar/);
+    await expect(page.getByRole('heading', { name: 'RedFlag Radar' })).toBeVisible();
     await expect(page.getByText('admin / admin-pass')).toBeVisible();
-    await expect(page.getByText(/company reports/)).toBeVisible();
+    await expect(page.getByText('Spot the red flags before you invest.')).toBeVisible();
     await expect(page.getByText(/HR|payroll/)).toHaveCount(0);
     await expect(page.getByLabel('Username')).toBeFocused();
   });
@@ -42,7 +42,7 @@ test.describe('Authentication & access control', () => {
     const nav = page.locator('nav.topbar');
     await expect(nav.getByRole('link')).toHaveText(['Financial reports', 'Companies', 'My plan', 'Learn']);
     await expect(page.getByText('admin (ADMIN)')).toBeVisible();
-    await expect(page.locator('.brand')).toHaveText('Mentalist');
+    await expect(page.locator('.brand')).toHaveText('RedFlag Radar');
   });
 
   test('AUTH-05 demo user signs in as a regular user', async ({ page, api }) => {

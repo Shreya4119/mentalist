@@ -74,7 +74,7 @@ public class UsageLimits {
         }
         acquire(ANALYSES, username, analysesPerUser, analysesTotal,
                 "You've used your " + analysesPerUser + " report analyses for today. Your allowance resets at midnight (Amsterdam time).",
-                "Mentalist has reached today's limit of report analyses for everyone. Please try again tomorrow.");
+                "RedFlag Radar has reached today's limit of report analyses for everyone. Please try again tomorrow.");
     }
 
     /** Gives an analysis back when it didn't happen after all (e.g. the upload was refused). */
@@ -91,7 +91,7 @@ public class UsageLimits {
         }
         acquire(QUESTIONS, username, questionsPerUser, questionsTotal,
                 "You've asked " + questionsPerUser + " questions today, your daily limit. It resets at midnight (Amsterdam time).",
-                "Mentalist has reached today's limit of questions for everyone. Please try again tomorrow.");
+                "RedFlag Radar has reached today's limit of questions for everyone. Please try again tomorrow.");
     }
 
     public Remaining remaining(String username, boolean admin) {

@@ -1,6 +1,8 @@
-# Mentalist: understand company reports, learn to invest
+# RedFlag Radar: spot the red flags before you invest
 
-Mentalist reads a company's annual report or balance sheet and explains its
+*Your money is hard-earned. Check the warning signs in a company's annual report first. Educational tool, not financial advice.*
+
+RedFlag Radar reads a company's annual report or balance sheet and explains its
 financial health in plain language, for students, expats and working
 professionals without a finance background. Upload a report and get a 0–100
 health score, every ratio with its formula and meaning, charts, red flags,
@@ -211,7 +213,7 @@ change the verdict.
 
 ### Large files and other edge cases
 
-Annual reports are often far bigger than what an AI model accepts in one go (Adyen's is 137 MB). Mentalist handles this before the model sees the file:
+Annual reports are often far bigger than what an AI model accepts in one go (Adyen's is 137 MB). RedFlag Radar handles this before the model sees the file:
 
 | Situation | What happens |
 |---|---|

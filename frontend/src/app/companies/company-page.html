@@ -183,8 +183,8 @@
         <button type="button" class="small plain" (click)="removeFilings()">Remove official filings</button>
       } @else if (matches(); as list) {
         @if (list.length === 0) {
-          <p class="muted">No listed company with this name was found in the official filings. Only companies listed on an
-            EU-regulated market publish them.</p>
+          <p class="muted">No listed company with this name was found in the official filings index. It covers companies
+            listed in the EU; for other markets, upload more years of the company's reports instead.</p>
           <button type="button" class="small plain" (click)="cancelFilings()">Close</button>
         } @else {
           <p>{{ list.length === 1 ? 'Is this the company?' : 'Which of these is the company?' }}</p>
@@ -205,8 +205,9 @@
           }
         }
       } @else {
-        <p class="muted">For a company listed on an EU stock market, Mentalist can add earlier years from its official annual
-          filings, so the trend covers more history. This is optional and counts as one company import.</p>
+        <p class="muted">Your reports from any country already make up the trend above. For companies listed in the EU, RedFlag
+          Radar can also add earlier years from their official machine-readable filings. This is optional and counts as one
+          company import.</p>
         <button type="button" class="small plain" (click)="findFilings()" [disabled]="finding()">
           {{ finding() ? 'Searching…' : 'Fetch more years from official filings' }}
         </button>

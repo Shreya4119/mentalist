@@ -1,4 +1,4 @@
-# Running Mentalist on a public server
+# Running RedFlag Radar on a public server
 
 One small server runs everything (app, database, queue, embeddings) behind
 HTTPS. People create an account, upload their own reports (private to them)
@@ -84,7 +84,7 @@ Check with `ping mentalist.duckdns.org` that it resolves to your server.
 
 **Quickest:** SSH into the server and paste this one line. It opens the
 ports (Oracle), adds swap on small servers, installs Docker, downloads
-Mentalist, asks for your domain, Gemini key and admin password, then builds
+RedFlag Radar, asks for your domain, Gemini key and admin password, then builds
 and starts everything and tells you when it's live:
 
 ```bash

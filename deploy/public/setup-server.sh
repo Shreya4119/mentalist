@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# One-command setup of Mentalist on a fresh Ubuntu server (Oracle Cloud Always
+# One-command setup of RedFlag Radar on a fresh Ubuntu server (Oracle Cloud Always
 # Free or Hetzner). Run it on the server, logged in as your normal user:
 #
 #   bash <(curl -fsSL https://raw.githubusercontent.com/Shreya4119/mentalist/main/deploy/public/setup-server.sh)
 #
 # It opens the web ports, adds swap on small servers, installs Docker and git,
-# downloads Mentalist, asks for your domain / Gemini key / admin password,
+# downloads RedFlag Radar, asks for your domain / Gemini key / admin password,
 # then builds and starts everything. Safe to run again: finished steps are skipped.
 set -euo pipefail
 
@@ -66,7 +66,7 @@ fi
 sudo usermod -aG docker "$USER"
 echo "Docker $(sudo docker --version | awk '{print $3}' | tr -d ,) ready."
 
-say "4/6 Downloading Mentalist"
+say "4/6 Downloading RedFlag Radar"
 if [ -d "$DIR/.git" ]; then
   git -C "$DIR" pull --ff-only
 else
@@ -96,7 +96,7 @@ sudo docker compose -f "$COMPOSE_FILE" up -d --build
 echo "Waiting for the backend to start..."
 for _ in $(seq 1 120); do
   if sudo docker compose -f "$COMPOSE_FILE" logs backend 2>/dev/null | grep -q "Started BackendApplication"; then
-    say "Mentalist is live: https://$domain"
+    say "RedFlag Radar is live: https://$domain"
     echo "Sign in as 'admin' with your admin password, then upload a few public annual reports as samples."
     echo "Logs:    cd $DIR && docker compose -f $COMPOSE_FILE logs -f backend"
     echo "Update:  cd $DIR && git pull && docker compose -f $COMPOSE_FILE up -d --build"

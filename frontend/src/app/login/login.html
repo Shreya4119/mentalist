@@ -1,8 +1,9 @@
 <div class="login-page">
   <div class="login-shell">
-  <aside class="login-intro" aria-label="What Mentalist does">
+  <aside class="login-intro" aria-label="What RedFlag Radar does">
     <p class="intro-kicker">For first-time investors</p>
-    <p class="intro-title">Read annual reports like an analyst, without the jargon.</p>
+    <p class="intro-title">Spot the red flags before you invest.</p>
+    <p class="intro-lead">Your money is hard-earned. RedFlag Radar reads a company’s annual report like an analyst and shows its health, trends and warning signs in plain language.</p>
     <ul class="intro-points">
       <li><span class="dot" aria-hidden="true"></span><span><strong>Upload any annual report.</strong> AI reads the statements; ratios and scores are computed in code.</span></li>
       <li><span class="dot" aria-hidden="true"></span><span><strong>See the years add up.</strong> Trends and warning signs across every report of a company.</span></li>
@@ -11,8 +12,8 @@
     <p class="intro-note">Educational tool, not financial advice.</p>
   </aside>
   <div class="login-card">
-    <h1>Mentalist</h1>
-    <p class="subtitle">Your AI mentor for reading company reports and learning to invest.</p>
+    <h1>RedFlag Radar</h1>
+    <p class="subtitle">Check the warning signs in any annual report before you invest.</p>
 
     @if (accountDeleted()) {
       <p class="notice" role="status">Your account and all its data have been deleted.</p>
@@ -53,7 +54,7 @@
         </div>
         <label class="check">
           <input type="checkbox" name="terms" [ngModel]="accepted()" (ngModelChange)="accepted.set($event)" />
-          <span>I understand Mentalist is for learning, not financial advice, and I’ve read
+          <span>I understand RedFlag Radar is for learning, not financial advice, and I’ve read
             <a routerLink="/about">how my data is handled</a>.</span>
         </label>
         @if (formError()) {

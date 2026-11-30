@@ -74,7 +74,7 @@ const ENTRIES: GlossaryEntry[] = [
   // ------------------------------------------------------------------ Health score
   {
     key: 'healthScore', term: 'Financial health score', group: 'Health score',
-    what: 'A 0–100 summary of how financially sound the company looks on its own figures. Mentalist calculates 16 standard ratios, rates each one Healthy, Caution or Concern, and combines them.',
+    what: 'A 0–100 summary of how financially sound the company looks on its own figures. RedFlag Radar calculates 16 standard ratios, rates each one Healthy, Caution or Concern, and combines them.',
     analogy: 'Like a health check-up report: blood pressure, cholesterol and sugar each get a rating, and the doctor sums up how you are doing overall.',
     why: 'It gives you a quick first impression before you dig into the details, and makes it easy to compare companies or years.',
     good: 'Strong 75+ · Stable 55–74 · Watch 35–54 · Weak below 35.',
@@ -370,7 +370,7 @@ const ENTRIES: GlossaryEntry[] = [
   {
     key: 'consolidated', term: 'Consolidated vs standalone', group: 'Reading a report',
     what: 'Consolidated statements combine the parent company and all the companies it controls, as one group. Standalone statements show the parent company alone.',
-    why: 'Consolidated figures show the whole business you are investing in, so Mentalist prefers them when a report contains both.',
+    why: 'Consolidated figures show the whole business you are investing in, so RedFlag Radar prefers them when a report contains both.',
   },
   {
     key: 'reportingUnit', term: 'Reporting unit (crore, millions…)', group: 'Reading a report',
@@ -419,10 +419,10 @@ const ENTRIES: GlossaryEntry[] = [
   // ------------------------------------------------------------------ Warning signs over the years (Companies pages)
   {
     key: 'officialFilings', term: 'Official filings (ESEF)', group: 'Warning signs',
-    what: 'Since 2020–2021, companies listed on an EU stock market must publish their annual report in a machine-readable format (ESEF), with every figure in the financial statements tagged. On a company’s page you can choose to add earlier years from these filings; Mentalist reads the tags directly, without AI.',
+    what: 'Since 2020–2021, companies listed on an EU stock market must publish their annual report in a machine-readable format (ESEF), with every figure in the financial statements tagged. On a company’s page you can choose to add earlier years from these filings; RedFlag Radar reads the tags directly, without AI.',
     analogy: 'Like getting a bank statement as a spreadsheet instead of a photo of it: no retyping, no misreading.',
     why: 'The numbers are exactly what the company filed, so they make a reliable addition to the years from your own reports. Each year links back to the filing it came from.',
-    watchOut: 'Mentalist finds filings through filings.xbrl.org, a free index that is not complete. Always check important figures in the official report; banks and insurers use different line items, so some scores don’t apply to them.',
+    watchOut: 'This extra is for EU-listed companies; reports you upload work for companies anywhere. RedFlag Radar finds filings through filings.xbrl.org, a free index that is not complete. Always check important figures in the official report; banks and insurers use different line items, so some scores don’t apply to them.',
     related: ['multiYearTrend', 'piotroski'],
   },
   {
@@ -431,7 +431,7 @@ const ENTRIES: GlossaryEntry[] = [
     analogy: 'One good exam doesn’t make a good student; five years of report cards tell you much more.',
     why: 'A single year can be flattered by one-off events. Steady growth in sales, profit and cash over many years is a much stronger sign of a healthy business.',
     good: 'Sales and cash flow growing most years, margins stable or widening, and profit backed by cash in every year.',
-    watchOut: 'Acquisitions can make sales jump without the business itself growing. Currency changes and restated figures can also distort trends. On Mentalist, each report you upload adds its year and the prior year it compares with.',
+    watchOut: 'Acquisitions can make sales jump without the business itself growing. Currency changes and restated figures can also distort trends. On RedFlag Radar, each report you upload adds its year and the prior year it compares with.',
     related: ['revenueGrowth', 'officialFilings'],
   },
   {
@@ -439,13 +439,13 @@ const ENTRIES: GlossaryEntry[] = [
     what: 'Nine yes/no checks of financial strength from one year to the next: is it profitable, does it generate cash, is cash flow above profit, is debt falling, is liquidity improving, were no new shares issued, are gross margin and asset turnover improving? One point per “yes”.',
     analogy: 'A nine-question health check-up: each “yes” is a sign the patient is getting stronger.',
     why: 'Developed by accounting professor Joseph Piotroski (2000) to separate improving companies from weakening ones using only financial statements.',
-    good: '8–9 is strong, 0–2 is weak, and 3–7 is mixed. Mentalist only judges when at least 6 of the 9 checks can be made.',
-    watchOut: 'It compares only two years and suits ordinary businesses better than banks. Mentalist uses year-end assets, a small simplification of the original.',
+    good: '8–9 is strong, 0–2 is weak, and 3–7 is mixed. RedFlag Radar only judges when at least 6 of the 9 checks can be made.',
+    watchOut: 'It compares only two years and suits ordinary businesses better than banks. RedFlag Radar uses year-end assets, a small simplification of the original.',
     related: ['altmanZ', 'beneishM'],
   },
   {
     key: 'altmanZ', term: 'Altman Z-score', group: 'Warning signs',
-    what: 'A formula that combines working capital, retained earnings, operating profit and equity, each relative to the company’s size, into one number that resembles the profile of companies that later went bankrupt — or didn’t. Mentalist uses the Z″ version based on book values, which doesn’t need share prices.',
+    what: 'A formula that combines working capital, retained earnings, operating profit and equity, each relative to the company’s size, into one number that resembles the profile of companies that later went bankrupt — or didn’t. RedFlag Radar uses the Z″ version based on book values, which doesn’t need share prices.',
     analogy: 'Like a credit score for a company: not a prediction for one case, but a signal based on many past cases.',
     why: 'Created by Professor Edward Altman (1968, later adapted). It is one of the best-known early-warning signals for financial distress.',
     good: 'Above 2.6: safe zone. 1.1–2.6: grey zone. Below 1.1: distress zone.',
@@ -570,7 +570,7 @@ const ENTRIES: GlossaryEntry[] = [
     key: 'priorityLadder', term: 'Your next steps (priority order)', group: 'Your household',
     what: 'The usual order for building financial security: a starter buffer, basic insurance, paying off expensive debt, your employer’s pension contribution, a full emergency fund, income protection, your goals, retirement saving, then low-cost investing.',
     why: 'Each step protects the ones after it. Investing before you have a buffer means a surprise bill can force you to sell at the worst time.',
-    good: 'Mentalist marks your first unfinished step as Next. Work on that one before the rest.',
+    good: 'RedFlag Radar marks your first unfinished step as Next. Work on that one before the rest.',
     related: ['emergencyFund', 'insuranceCover', 'consumerDebt'],
   },
 ];

@@ -4,7 +4,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 /**
- * How this copy of Mentalist is hosted. Locally everything is off and the app
+ * How this copy of RedFlag Radar is hosted. Locally everything is off and the app
  * behaves as before. On the public server (PUBLIC_MODE=true): people create
  * their own accounts, the development secrets are refused, and the backend
  * trusts the proxy's X-Forwarded-For for rate limiting.

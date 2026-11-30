@@ -82,7 +82,7 @@ export const LESSONS: Lesson[] = [
     ],
   },
   {
-    id: 'score', title: 'The health score', blurb: 'How Mentalist turns 16 ratios into one number, and what Healthy, Caution and Concern mean.',
+    id: 'score', title: 'The health score', blurb: 'How RedFlag Radar turns 16 ratios into one number, and what Healthy, Caution and Concern mean.',
     slides: [
       term('healthScore', 'score-gauge', undefined, 'Example: a score of 68 sits in the Stable band.'),
       {

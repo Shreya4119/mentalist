@@ -33,7 +33,7 @@ interface QaMessage {
         </div>
       </div>
       <p class="muted small">
-        Answers come only from {{ filename() }} and Mentalist's analysis of it, with the passages they used.
+        Answers come only from {{ filename() }} and RedFlag Radar's analysis of it, with the passages they used.
         @if (documentStatus() === 'FAILED') {
           This file's pages are images (a scan or photos) or its text couldn't be read, so answers come from the analysis only.
         } @else if (!fullTextReady()) {
@@ -61,7 +61,7 @@ interface QaMessage {
                 <summary>{{ m.citations.length }} source{{ m.citations.length === 1 ? '' : 's' }}</summary>
                 @for (c of m.citations; track $index) {
                   <div class="qa-cite">
-                    <div class="qa-cite-src">{{ c.chunkIndex < 0 ? 'Mentalist analysis' : 'Report text, passage ' + (c.chunkIndex + 1) }}</div>
+                    <div class="qa-cite-src">{{ c.chunkIndex < 0 ? 'RedFlag Radar analysis' : 'Report text, passage ' + (c.chunkIndex + 1) }}</div>
                     <div class="qa-cite-text">{{ c.chunkText }}</div>
                   </div>
                 }
