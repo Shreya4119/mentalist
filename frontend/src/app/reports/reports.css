@@ -260,3 +260,9 @@ button.danger { background: var(--color-danger); border-color: var(--color-dange
   font-size: 0.7rem; font-weight: 700; vertical-align: middle;
   background: var(--color-primary-soft); color: var(--color-text);
 }
+
+/* Reports whose analysis failed: out of the main list, still reachable by their owner. */
+.failed-reports { margin-top: 1rem; font-size: 0.9rem; }
+.failed-reports summary { cursor: pointer; font-weight: 700; color: var(--color-text-muted); }
+.failed-reports p { margin: 0.4rem 0; }
+.failed-list { margin: 0.25rem 0 0; padding-left: 1.2rem; display: grid; gap: 0.25rem; }

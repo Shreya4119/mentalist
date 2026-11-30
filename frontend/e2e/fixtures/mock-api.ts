@@ -184,6 +184,8 @@ export class MockApi {
     if (path === '/api/reports' && method === 'GET') {
       this.reports.forEach((r) => this.tick(r));
       return this.json(route, 200, [...this.reports].filter((r) => this.visible(r, admin, username))
+        // Like the backend: someone else's unfinished report (e.g. a failed sample) isn't listed.
+        .filter((r) => r.uploadedBy === username || r.analysisStatus === 'COMPLETED')
         .sort((a, b) => b.uploadedAt.localeCompare(a.uploadedAt)).map((r) => this.reportSummary(r)));
     }
     if (path === '/api/reports' && method === 'POST' && this.limits.analysesLeft === 0) {

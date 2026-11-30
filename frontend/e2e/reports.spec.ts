@@ -102,6 +102,22 @@ test.describe('Financial reports', () => {
     expect(api.reportReanalyses).toEqual([{ id: expect.any(String), provider: 'claude' }]);
   });
 
+  test('REP-06b failed reports leave the main list; only their owner sees them, apart', async ({ page, api }) => {
+    api.addReport('northwind-fy26.pdf', 'fy26', 'demo');
+    const mine = api.addReport('broken-scan.pdf', 'fy25', 'demo');
+    mine.analysisStatus = 'FAILED';
+    mine.errorMessage = 'Gemini is very busy right now.';
+    const sample = api.addReport('TSLA-Q3-2026-Update.pdf', 'fy25', 'admin');
+    sample.analysisStatus = 'FAILED';
+    await openReports(page, 'demo');
+    await expect(page.locator('.report-row')).toHaveCount(1);
+    await expect(page.getByText('Analysis failed')).toHaveCount(0);
+    await expect(page.getByText('TSLA-Q3-2026-Update.pdf')).toHaveCount(0); // someone else's failed sample: hidden
+    await page.getByText("1 report couldn't be analysed").click();
+    await page.locator('.failed-list a').click();
+    await expect(page.getByText("The analysis didn't finish")).toBeVisible();
+  });
+
   test('REP-07 the report page has an Ask panel: header button jumps to it, suggestions ask, answers cite sources', async ({ page, api }) => {
     const r = api.addReport('northwind-fy26.pdf');
     await openReports(page);

@@ -117,6 +117,11 @@ public class ReportService {
                 .toList();
     }
 
+    static boolean ownOrFinished(FinancialReportAnalysis analysis, String username) {
+        return analysis == null || analysis.getUploadedBy().equals(username)
+                || analysis.getStatus() == ReportAnalysisStatus.COMPLETED;
+    }
+
     /** The person's own reports plus the shared sample reports (admins see all). */
     public List<ReportSummary> list(String username, boolean admin) {
         // Projection: file bytes of old rows are never loaded just to show the list.
@@ -127,6 +132,8 @@ public class ReportService {
         Set<String> shared = access.sharedOwners();
         return docs.stream()
                 .filter(d -> ReportAccess.canView(analyses.get(d.getId()), username, admin, shared))
+                // A sample that failed or is still being read stays out of other people's lists.
+                .filter(d -> ownOrFinished(analyses.get(d.getId()), username))
                 .map(d -> summary(d.getId(), d.getFilename(), d.getUploadedAt(), d.getStatus(),
                         analyses.get(d.getId()), view(analyses.get(d.getId())), ReportAccess.isShared(analyses.get(d.getId()), shared)))
                 .toList();

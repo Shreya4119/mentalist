@@ -60,7 +60,7 @@
   <section class="library">
     <div class="library-head">
       <h2>Reports</h2>
-      @if (items().length > 1) {
+      @if (listed().length > 1) {
         <button type="button" class="compare-button" [disabled]="!canCompare()" (click)="compare()">
           {{ canCompare() ? 'Compare selected (2)' : 'Select 2 analysed reports to compare' }}
         </button>
@@ -71,11 +71,14 @@
       <p class="muted">Loading reports…</p>
     } @else if (loadError()) {
       <p class="error" role="alert">{{ loadError() }} <button type="button" class="retry-button" (click)="load()">Retry</button></p>
-    } @else if (items().length === 0) {
+    } @else if (listed().length === 0 && failed().length === 0) {
       <p class="empty-state">No reports yet. Upload a company's balance sheet or annual report to get its health check.</p>
     } @else {
+      @if (listed().length === 0) {
+        <p class="empty-state">No analysed reports yet. Upload a company's balance sheet or annual report to get its health check.</p>
+      }
       <ul class="report-list">
-        @for (r of items(); track r.id) {
+        @for (r of listed(); track r.id) {
           <li class="report-row" [class.selected]="selected().includes(r.id)">
             <a class="report-link" [routerLink]="['/reports', r.id]">
               <span class="report-name">{{ r.companyName ?? r.filename }}
@@ -114,6 +117,18 @@
           </li>
         }
       </ul>
+      @if (failed().length) {
+        <details class="failed-reports">
+          <summary>{{ failed().length }} {{ failed().length === 1 ? 'report' : 'reports' }} couldn't be analysed</summary>
+          <p class="muted small">Only you can see these. Open one to try again with another AI provider, or delete it.</p>
+          <ul class="failed-list">
+            @for (r of failed(); track r.id) {
+              <li><a [routerLink]="['/reports', r.id]">{{ r.companyName ?? r.filename }}</a>
+                <span class="muted small"> · uploaded {{ r.uploadedAt | date: 'mediumDate' }}</span></li>
+            }
+          </ul>
+        </details>
+      }
     }
   </section>
 </div>

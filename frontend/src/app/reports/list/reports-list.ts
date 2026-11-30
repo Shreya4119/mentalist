@@ -29,6 +29,10 @@ export class ReportsList implements OnInit, OnDestroy {
   });
 
   readonly items = signal<ReportSummary[]>([]);
+  /** Analysed and in-progress reports: the list everyone sees. */
+  readonly listed = computed(() => this.items().filter((r) => r.analysisStatus !== 'FAILED'));
+  /** Your reports whose analysis failed: kept apart so you can retry or delete them. */
+  readonly failed = computed(() => this.items().filter((r) => r.analysisStatus === 'FAILED'));
   readonly loading = signal(true);
   readonly loadError = signal<string | null>(null);
   readonly providers = signal<ProviderInfo[]>([]);
