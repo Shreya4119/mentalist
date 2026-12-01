@@ -238,7 +238,7 @@ public class CompanyService {
         if (!permit) {
             limits.releaseImport(username, admin);
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
-                    "RedFlag Radar is busy reading other companies' filings. Please try again in a few minutes.");
+                    "Risk Radar is busy reading other companies' filings. Please try again in a few minutes.");
         }
         try {
             for (FilingsClient.Filing f : chosen) {
@@ -261,7 +261,7 @@ public class CompanyService {
         if (merged.isEmpty()) {
             limits.releaseImport(username, admin);
             throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY,
-                    "The filings were found, but their figures couldn't be read. Some companies (e.g. banks and insurers) use labels RedFlag Radar doesn't map yet.");
+                    "The filings were found, but their figures couldn't be read. Some companies (e.g. banks and insurers) use labels Risk Radar doesn't map yet.");
         }
 
         // Downloads are done; only the save runs in a (short) transaction.

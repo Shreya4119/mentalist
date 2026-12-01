@@ -46,7 +46,7 @@ public class FilingsClient {
     private final RestClient http;
 
     public FilingsClient(@Value("${app.filings.base-url:https://filings.xbrl.org}") String baseUrl,
-                         @Value("${app.filings.user-agent:RedFlag Radar (+https://github.com/Shreya4119/mentalist)}") String userAgent) {
+                         @Value("${app.filings.user-agent:Risk Radar (+https://github.com/Shreya4119/mentalist)}") String userAgent) {
         this.baseUrl = baseUrl.replaceAll("/+$", "");
         this.base = URI.create(this.baseUrl + "/");
         HttpClient client = HttpClient.newBuilder()

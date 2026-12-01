@@ -434,7 +434,7 @@ export class MockApi {
       if (!/^form-\d+$/.test(String(sent.formToken ?? ''))) return this.json(route, 400, { message: "Sign-up couldn't be completed. Please reload the page and try again." });
       const { username, password, acceptedTerms } = req.postDataJSON() ?? {};
       const name = String(username ?? '').trim().toLowerCase();
-      if (!acceptedTerms) return this.json(route, 400, { message: 'Please confirm that you have read how RedFlag Radar works.' });
+      if (!acceptedTerms) return this.json(route, 400, { message: 'Please confirm that you have read how Risk Radar works.' });
       if (!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(name)) return this.json(route, 400, { message: 'Choose a username of 3–30 characters.' });
       if (name === 'admin' || name === 'demo' || this.signedUp.has(name)) return this.json(route, 409, { message: 'That username is taken. Please choose another.' });
       if (String(password ?? '').length < 10) return this.json(route, 400, { message: 'Use a password of at least 10 characters.' });

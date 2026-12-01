@@ -102,7 +102,7 @@ final class AnalyzerSupport {
             if (hint == null) {
                 // Overloaded or briefly down: nothing wrong with the report, and the raw JSON doesn't help anyone.
                 return new IllegalStateException(provider + " is very busy right now (HTTP " + r.getStatusCode().value()
-                        + "). This isn't a problem with your report: RedFlag Radar retried for a few minutes. "
+                        + "). This isn't a problem with your report: Risk Radar retried for a few minutes. "
                         + "Please click Try again a little later.", e);
             }
             return new IllegalStateException(provider + ": " + hint + " (HTTP " + r.getStatusCode().value() + ": " + detail + ")", e);

@@ -20,7 +20,7 @@ export interface Limits {
 export const GITHUB_URL = 'https://github.com/Shreya4119/mentalist';
 
 /**
- * How this copy of RedFlag Radar is hosted. Locally: no sign-up, no limits, and
+ * How this copy of Risk Radar is hosted. Locally: no sign-up, no limits, and
  * nothing in the UI changes. On the public server: people sign up, and each
  * has a small daily allowance of report analyses and questions.
  */

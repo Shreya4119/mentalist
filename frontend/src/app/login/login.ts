@@ -72,7 +72,7 @@ export class Login {
             ? 'Invalid username or password.'
             : err?.status === 429
               ? (serverMessage(err) ?? 'Too many attempts. Try again later.')
-              : 'Can’t reach the RedFlag Radar server. Make sure the backend is running, then try again.',
+              : 'Can’t reach the Risk Radar server. Make sure the backend is running, then try again.',
         );
       },
     });
@@ -120,7 +120,7 @@ export class Login {
     if (this.username().trim().length < 3) return 'Choose a username of at least 3 characters.';
     if (this.password().length < this.minPassword()) return `Use a password of at least ${this.minPassword()} characters.`;
     if (this.password() !== this.confirm()) return 'The two passwords don’t match.';
-    if (!this.accepted()) return 'Please confirm that you’ve read how RedFlag Radar works and what it isn’t.';
+    if (!this.accepted()) return 'Please confirm that you’ve read how Risk Radar works and what it isn’t.';
     return null;
   }
 

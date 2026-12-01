@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import { AuthService } from '../auth/auth.service';
 import { GITHUB_URL, HostingService } from '../core/hosting.service';
 
-/** What RedFlag Radar is, what it isn't, and what happens to people's data. Readable without signing in. */
+/** What Risk Radar is, what it isn't, and what happens to people's data. Readable without signing in. */
 @Component({
   selector: 'app-about',
   imports: [RouterLink],
